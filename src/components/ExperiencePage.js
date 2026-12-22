@@ -1,54 +1,66 @@
 'use client';
 
 import React from 'react';
-import { Briefcase, Calendar, Star, CheckCircle2 } from 'lucide-react';
+import { Briefcase, Calendar, Users, CheckCircle2, Smartphone } from 'lucide-react';
 
 export default function ExperiencePage() {
   const techChips = [
-    'Flutter', 'Firebase', 'Mobile App Development', 'Real-time Database', 'Email Verification'
+    'Flutter',
+    'Firebase',
+    'Firebase Realtime Database',
+    'Email Verification',
+    'Web Content Creation',
+    'Data Collection',
+  ];
+
+  const internshipBullets = [
+    'Contributed to a Fitness Application built with Flutter and Firebase as part of mobile application development work.',
+    'Implemented email verification and worked with Firebase Realtime Database.',
+    'Supported web content creation and data collection tasks.',
   ];
 
   return (
-    <div className="p-6 md:p-12 max-w-4xl mx-auto flex flex-col gap-8 font-sans select-text text-zinc-700 dark:text-zinc-300">
-      <div className="flex flex-col gap-2 mb-2 select-none text-left">
-        <h1 className="text-2xl font-extrabold text-zinc-950 dark:text-white tracking-tight">Professional Experience</h1>
-        <p className="text-[13px] text-zinc-500 dark:text-zinc-400">Industry roles, engineering internships, and application builds.</p>
+    <div className="p-6 md:p-10 max-w-4xl mx-auto flex flex-col gap-7 font-sans select-text text-[#d5dbe3]">
+      <div className="flex flex-col gap-1.5 select-none text-left">
+        <h1 className="text-2xl font-semibold text-[#f5f6f8] tracking-tight">Experience & Leadership</h1>
+        <p className="text-[13px] text-[#c9d0d9]/75">Work experience, mobile application development, and campus leadership.</p>
       </div>
 
-      {/* Main Experience Card */}
-      <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-100/40 dark:bg-white/[0.06] p-6 md:p-8 shadow-xl flex flex-col gap-6 text-left">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-zinc-200/60 dark:border-white/5 pb-4 select-none text-left">
-          <div className="flex items-center gap-4 text-left">
-            <div className="w-12 h-12 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 flex items-center justify-center">
-              <Briefcase className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+      {/* Work Experience Card */}
+      <div className="lg-card rounded-[26px] p-6 md:p-8 flex flex-col gap-5 text-left">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-white/[0.08] pb-4 select-none">
+          <div className="flex items-center gap-4">
+            <div className="lg-tile-blue w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0">
+              <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-zinc-950 dark:text-white">Intern</h3>
-              <span className="text-[13px] text-indigo-600 dark:text-indigo-400 font-extrabold block">
+              <h3 className="text-lg font-semibold text-[#f5f6f8]">Summer Intern</h3>
+              <span className="text-[13px] text-[#7db8ff] font-medium block">
                 Jinshaashan Info LLP
               </span>
             </div>
           </div>
-          <span className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 bg-zinc-100/60 dark:bg-white/5 border border-zinc-200 dark:border-white/10 px-3 py-1.5 rounded-lg w-max flex-shrink-0">
-            <Calendar className="w-4 h-4" />
-            2024 - 2024
+          <span className="lg-inner flex items-center gap-1.5 text-[11px] font-mono text-[#d5dbe3] px-3 py-1.5 rounded-full w-max flex-shrink-0">
+            <Calendar className="w-3.5 h-3.5" />
+            May 2024 – Jun 2024
           </span>
         </div>
 
-        <p className="text-zinc-700 dark:text-zinc-300 text-[14px] leading-relaxed font-medium">
-          “My internship at Jinshaashan Info LLP, under Mr. Vikram’s guidance, provided hands-on experience in mobile app development, web content creation, and data collection. I contributed to a Fitness App, implementing email verification and real-time databases using Flutter and Firebase. This experience strengthened my technical skills, teamwork, and time management.”
-        </p>
+        <ul className="space-y-2.5 list-disc pl-5 text-[#d7dde5]/85 text-[13.5px] leading-relaxed marker:text-[#7db8ff]">
+          {internshipBullets.map((bullet) => (
+            <li key={bullet}>{bullet}</li>
+          ))}
+        </ul>
 
-        {/* Tech Chips */}
-        <div className="flex flex-col gap-2.5">
-          <span className="text-[10px] text-zinc-500 dark:text-zinc-500 font-bold uppercase tracking-widest font-mono select-none">
-            Technologies Applied
+        <div className="flex flex-col gap-2.5 pt-1">
+          <span className="text-[10px] text-[#c9d0d9]/60 font-semibold uppercase tracking-[0.12em] select-none">
+            Technologies & Areas
           </span>
           <div className="flex flex-wrap gap-2 select-none justify-start">
-            {techChips.map(chip => (
-              <span 
-                key={chip} 
-                className="px-3 py-1 bg-zinc-100/60 dark:bg-white/5 border border-zinc-200 dark:border-white/10 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-300"
+            {techChips.map((chip) => (
+              <span
+                key={chip}
+                className="lg-chip px-3 py-1 rounded-full text-[11px] font-medium"
               >
                 {chip}
               </span>
@@ -57,24 +69,60 @@ export default function ExperiencePage() {
         </div>
       </div>
 
-      {/* Related Project Section */}
-      <div className="flex flex-col gap-4 text-left">
-        <h3 className="text-[11.5px] font-bold text-zinc-550 dark:text-zinc-500 uppercase tracking-widest font-mono select-none">
-          Associated Project Developments
+      {/* Associated Project */}
+      <div className="flex flex-col gap-3.5 text-left">
+        <h3 className="text-[11px] font-semibold text-[#c9d0d9]/65 uppercase tracking-[0.14em] select-none">
+          Associated Application Build
         </h3>
 
-        <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-100/40 dark:bg-white/[0.06] p-6 shadow-md hover:border-zinc-300 dark:hover:border-white/20 transition duration-200 flex flex-col gap-4">
-          <div className="flex items-center gap-2 border-b border-zinc-200/60 dark:border-white/5 pb-3 select-none">
-            <Star className="w-4.5 h-4.5 text-indigo-600 dark:text-indigo-400 fill-indigo-500/10" />
-            <h4 className="text-[15px] font-bold text-zinc-950 dark:text-white">Fitness App Development</h4>
+        <div className="lg-card lg-card-hover rounded-[24px] p-6 flex flex-col gap-3.5">
+          <div className="flex items-center gap-3 border-b border-white/[0.08] pb-3.5 select-none">
+            <span className="lg-tile-peach w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4" />
+            </span>
+            <div>
+              <h4 className="text-[15px] font-semibold text-[#f5f6f8]">Fitness Application</h4>
+              <span className="text-[11px] text-[#a1a1aa]">Flutter · Firebase Realtime Database</span>
+            </div>
           </div>
-          <p className="text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed font-medium">
-            “Developed a Flutter-based fitness app with an intuitive UI, real-time progress tracking via Firebase, personalized fitness plans, workout logging, and progress graphs.”
+          <p className="text-[13px] text-[#c9d0d9]/80 leading-relaxed font-normal">
+            Contributed to mobile application development for a Fitness Application built with Flutter and Firebase, implementing email verification and working with Firebase Realtime Database.
           </p>
-          <div className="flex items-center gap-2.5 text-[11.5px] text-zinc-600 dark:text-zinc-400 font-semibold select-none">
-            <CheckCircle2 className="w-4.5 h-4.5 text-emerald-500" />
-            <span>Successfully completed prototype deployments</span>
+          <div className="flex items-center gap-2 text-[11.5px] text-[#c6eedf] font-medium select-none">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>Also listed under Other Projects</span>
           </div>
+        </div>
+      </div>
+
+      {/* Leadership Experience */}
+      <div className="flex flex-col gap-3.5 text-left">
+        <h3 className="text-[11px] font-semibold text-[#c9d0d9]/65 uppercase tracking-[0.14em] select-none">
+          Leadership Experience
+        </h3>
+
+        <div className="lg-card lg-card-hover rounded-[24px] p-6 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-white/[0.08] pb-4 select-none">
+            <div className="flex items-center gap-3.5">
+              <span className="lg-tile-blue w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0">
+                <Users className="w-4.5 h-4.5" />
+              </span>
+              <div>
+                <h4 className="text-[15.5px] font-semibold text-[#f5f6f8]">Web Development Core Member</h4>
+                <span className="text-[12.5px] text-[#7db8ff] font-medium block">
+                  Google Developer Groups (GDG) on Campus · Amity University Mumbai
+                </span>
+              </div>
+            </div>
+            <span className="lg-inner flex items-center gap-1.5 text-[11px] font-mono text-[#d5dbe3] px-3 py-1 rounded-full w-max flex-shrink-0">
+              <Calendar className="w-3.5 h-3.5" />
+              2025 – 2026
+            </span>
+          </div>
+
+          <p className="text-[13px] text-[#c9d0d9]/80 leading-relaxed font-normal">
+            Core member of the web development team of the GDG on Campus chapter at Amity University Mumbai, collaborating with fellow developers on web development activities.
+          </p>
         </div>
       </div>
     </div>

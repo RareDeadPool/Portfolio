@@ -8,8 +8,8 @@
   --glass-bg-active: rgba(23, 23, 26, 0.85);
   
   --project-cityscan: #2dd4bf;
-  --project-dataviz: #a855f7;
-  --project-baatcheet: #22d3ee;
+  --project-kalpak: #38bdf8;
+  --project-edith: #a78bfa;
   --project-shivner: #fb923c;
   
   --theme-accent: #aac7ff;
@@ -37,8 +37,8 @@
   --glass-bg-active: rgba(255, 255, 255, 0.75);
   
   --project-cityscan: #0d9488;
-  --project-dataviz: #7e22ce;
-  --project-baatcheet: #0891b2;
+  --project-kalpak: #0284c7;
+  --project-edith: #7c3aed;
   --project-shivner: #ea580c;
   
   --theme-accent: #4f46e5;
@@ -324,5 +324,231 @@ body::before {
   }
   100% {
     transform: rotate(360deg);
+  }
+}
+
+/* Dark Matte-Frosted Glassmorphism (soft neutral surfaces, faint pastel blooms, clean hairlines) */
+.lg-glass {
+  overflow: hidden;
+  background: linear-gradient(
+    160deg,
+    rgba(24, 25, 30, 0.78) 0%,
+    rgba(16, 17, 21, 0.74) 100%
+  );
+  backdrop-filter: blur(26px) saturate(130%);
+  -webkit-backdrop-filter: blur(26px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px -12px rgba(0, 0, 0, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+/* Soft internal ambient pastel bloom matching the reference card aesthetic */
+.lg-bloom-blue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at 18% 12%,
+    rgba(147, 184, 217, 0.13) 0%,
+    transparent 70%
+  );
+}
+
+.lg-bloom-peach::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    230px circle at 88% 85%,
+    rgba(243, 169, 136, 0.13) 0%,
+    transparent 70%
+  );
+}
+
+.lg-bloom-dual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(240px circle at 14% 10%, rgba(147, 184, 217, 0.1) 0%, transparent 65%),
+    radial-gradient(240px circle at 88% 92%, rgba(243, 169, 136, 0.1) 0%, transparent 65%);
+}
+
+.lg-modal {
+  background: linear-gradient(
+    160deg,
+    rgba(24, 25, 29, 0.84) 0%,
+    rgba(16, 17, 20, 0.8) 100%
+  );
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 64px -20px rgba(0, 0, 0, 0.72),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.lg-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 18px 42px -14px rgba(0, 0, 0, 0.65),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.lg-interactive:active {
+  transform: translateY(0) scale(0.992);
+}
+
+.lg-inner {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.lg-tile-blue {
+  background: rgba(147, 184, 217, 0.14);
+  border: 1px solid rgba(147, 184, 217, 0.18);
+  color: #b9d4ec;
+}
+
+.lg-tile-peach {
+  background: rgba(243, 169, 136, 0.14);
+  border: 1px solid rgba(243, 169, 136, 0.18);
+  color: #f6c0a6;
+}
+
+.lg-tile-neutral {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(242, 243, 245, 0.9);
+}
+
+.lg-chip {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(235, 237, 240, 0.88);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.lg-chip:hover {
+  background: rgba(147, 184, 217, 0.15);
+  border-color: rgba(147, 184, 217, 0.24);
+  color: #f5f7fa;
+}
+
+/* Native macOS Dark Application Surfaces (inspired by Tahoe dark Finder) */
+.lg-window {
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 32px 84px -18px rgba(0, 0, 0, 0.78),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.lg-sidebar {
+  background: linear-gradient(180deg, rgba(42, 42, 46, 0.94) 0%, rgba(34, 34, 38, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.34);
+}
+
+.lg-toolbar-pill {
+  background: rgba(44, 44, 48, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 4px 14px rgba(0, 0, 0, 0.32);
+}
+
+.lg-bar {
+  background: rgba(18, 19, 23, 0.72);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lg-card {
+  background: #252528;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.lg-card-hover:hover {
+  background: #2c2c30;
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.lg-inner {
+  background: #2c2c30;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lg-chip {
+  background: #323236;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e5ea;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.lg-chip:hover {
+  background: #3c3c42;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.lg-btn-accent {
+  background: #0a84ff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.28);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.lg-btn-accent:hover {
+  background: #2997ff;
+  color: #ffffff;
+}
+
+.lg-input {
+  background: #1a1a1d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.lg-input::placeholder {
+  color: rgba(174, 174, 178, 0.6);
+}
+
+.lg-input:focus {
+  outline: none;
+  background: #1e1e21;
+  border-color: #0a84ff;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-glass,
+  .lg-chip,
+  .lg-card {
+    transition: none;
   }
 }

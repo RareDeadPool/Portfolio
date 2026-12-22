@@ -29,24 +29,24 @@ export default function ProjectsFolder({ onOpenProject }) {
   return (
     <div className="flex h-full select-none">
       {/* 1. Sidebar */}
-      <div className="w-[170px] bg-black/15 border-r border-white/5 p-4 flex flex-col gap-1.5 flex-shrink-0">
-        <span className="text-[10px] font-bold text-zinc-500 tracking-wider uppercase mb-1.5 px-2">
+      <div className="w-[170px] bg-white/[0.02] border-r border-white/[0.08] p-4 flex flex-col gap-1.5 flex-shrink-0">
+        <span className="text-[10px] font-semibold text-[#c9d0d9]/60 tracking-[0.12em] uppercase mb-1.5 px-2">
           Locations
         </span>
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] bg-white/5 text-white font-medium">
-          <Folder className="w-3.5 h-3.5" />
+        <div className="lg-inner flex items-center gap-2 px-2.5 py-1.5 rounded-[12px] text-[13px] text-[#f5f6f8] font-medium">
+          <Folder className="w-3.5 h-3.5 text-[#b9d4ec]" />
           Desktop
         </div>
         <a 
           href="https://github.com/RareDeadPool" 
           target="_blank" 
           rel="noopener noreferrer" 
-          className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] text-zinc-400 hover:bg-white/5 hover:text-white transition-colors duration-150"
+          className="flex items-center gap-2 px-2.5 py-1.5 rounded-[12px] text-[13px] text-[#c9d0d9]/75 hover:bg-white/[0.05] hover:text-white transition-colors duration-150"
         >
           <Github className="w-3.5 h-3.5" />
           GitHub
         </a>
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] text-zinc-400 hover:bg-white/5 hover:text-white transition-colors duration-150 cursor-pointer">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-[12px] text-[13px] text-[#c9d0d9]/75 hover:bg-white/[0.05] hover:text-white transition-colors duration-150 cursor-pointer">
           <GitBranch className="w-3.5 h-3.5" />
           Branches
         </div>
@@ -54,7 +54,7 @@ export default function ProjectsFolder({ onOpenProject }) {
 
       {/* 2. Main Content Grid */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="h-10 border-b border-white/5 px-4 flex items-center text-[12px] text-zinc-400 bg-black/5 select-text flex-shrink-0">
+        <div className="h-10 border-b border-white/[0.08] px-4 flex items-center text-[12px] text-[#c9d0d9]/70 bg-white/[0.015] select-text flex-shrink-0">
           <span className="flex items-center gap-1">
             Projects <ChevronRight className="w-3 h-3" /> Desktop
           </span>
@@ -65,7 +65,7 @@ export default function ProjectsFolder({ onOpenProject }) {
             <div
               key={proj.id}
               onClick={() => onOpenProject(proj.id)}
-              className="flex flex-col items-center justify-center border border-transparent hover:border-white/5 hover:bg-white/5 p-4 rounded-xl cursor-pointer transition-all duration-200 group text-center"
+              className="lg-card lg-card-hover flex flex-col items-center justify-center p-4 rounded-[20px] cursor-pointer group text-center"
             >
               <div className="w-12 h-10 mb-2 relative flex items-center justify-center">
                 <Folder 
@@ -74,10 +74,10 @@ export default function ProjectsFolder({ onOpenProject }) {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="text-[12px] font-semibold text-white group-hover:text-indigo-400 transition-colors">
+                <span className="text-[12.5px] font-semibold text-[#f5f6f8]">
                   {proj.title}
                 </span>
-                <span className="text-[10px] text-zinc-500 mt-0.5 line-clamp-1">
+                <span className="text-[10.5px] text-[#c9d0d9]/65 mt-0.5 line-clamp-1">
                   {proj.subtitle}
                 </span>
               </div>

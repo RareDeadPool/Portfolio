@@ -1,10 +1,45 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mail, Download, Share2, Star, Cpu, Terminal as TermIcon, FileText, Play, Search, FolderGit2, CheckCircle, ExternalLink, Award, Sun, Moon, Rocket, ArrowUpRight, Palette, Trophy, Eye } from 'lucide-react';
+import {
+  Send,
+  Mail,
+  Download,
+  Share2,
+  Cpu,
+  Play,
+  Search,
+  CheckCircle,
+  ArrowUpRight,
+  Plus,
+  FolderPlus,
+  FilePlus,
+  StickyNote as StickyIcon,
+  RefreshCw,
+  Clipboard,
+  Copy,
+  Trash2,
+  Pencil,
+  RotateCcw,
+  SlidersHorizontal,
+  ArrowUpDown,
+  Eye,
+  EyeOff,
+  Info,
+  ExternalLink,
+  Terminal as TermIcon,
+  FileText,
+  Folder as FolderIcon,
+} from 'lucide-react';
 import Window from './Window';
-import Folder from './Folder';
+import DesktopIcons, {
+  DesktopFolderArt,
+  DesktopFileArt,
+  findDropFolderTarget,
+  clearDropHighlights,
+} from './DesktopIcons';
 import { gsap } from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 
@@ -14,15 +49,17 @@ if (typeof window !== 'undefined') {
 import AnalogClock from './AnalogClock';
 import Dock from './Dock';
 import SearchModal from './SearchModal';
-import LiquidFluid from './LiquidFluid';
+const SilkWallpaper = dynamic(() => import('./SilkWallpaper'), { ssr: false });
 import StickyNote from './StickyNote';
+import DesktopContextMenu from './DesktopContextMenu';
+import { PropertiesModal, TextEditorView, CustomFolderView } from './DesktopItemModals';
 import Terminal from './Terminal';
 import ProjectsFolder from './ProjectsFolder';
 import ProjectDetail from './ProjectDetail';
 import ProjectCaseStudy from './ProjectCaseStudy';
 import PlaygroundPage from './PlaygroundPage';
 import OtherProjectsPage from './OtherProjectsPage';
-import ResumePage from './ResumePage';
+import ResumePage, { RESUME_DOWNLOAD_NAME, RESUME_PDF_URL } from './ResumePage';
 import AboutPage from './AboutPage';
 import EducationPage from './EducationPage';
 import ExperiencePage from './ExperiencePage';
@@ -102,67 +139,230 @@ const CITYSCAN_SCREENS = [
   '/projects/cityscan.png'
 ];
 
-const DATAVIZ_SCREENS = [
-  '/projects/dataviz.png'
-];
-
-const BAATCHEET_SCREENS = [
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuBe-2GX2sIGZ_wjYCOxmLCjO0LJJ_Xgz1RwinplB9FchJk3e495uQ95nE9kOLxa6ArSxvrgxErRHclU0gz8pa7a6VaInyt0BSuxEjxKQwukZSYN0yCxIqdrx3SV3qp6TXTwlW5A2467adchpaKtR35VtH5aro8B_i7u4I5_-4Td_8fwQFUnL3k_dQHW8iGGCtuzVAMN1R3kvzdi2nCoX-4sM6rU1ItaajZ6WoT33CXeA_gPZZOJIyVQHCIeeFT-4fcpTdeeP5Ef2IsF',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuCe-RgVZfkKGHbL0-QSbhuq4pkSWYfNTM6kLsXs8o2XU9CvGCDbk75lUt2IoWvke6S4zaBQXEXt_V-pTByr7XxAdgjXtfCpgotf1_YYQjGcl9QXRXxBO7vMV9azl4iXiZ09KueX_tPeRZv2ahjv2r9PBXdKE0d5c_gxvBk54q83YfPM_lkCCLbcjTxU6D6PBVWWJMD1laGKVp33oZXunR4UuRtRDaaw6DZ2D2qg7dY5z0gTHCroA7jtxvXLE97ChZPG0hG9BECBbITH',
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDv60BAREN245TSya9mgSXW87HXEEbUmkLLAGFxz9j0uIktPX1-BBawXHG3p2E8fdeFV8BdRe6_grkv9_SZcUastJHtJ0GqIw_83s1Idy3dLgjUoEPy8_AD_ycJ3yL5TMvn7Hi1LkEgvugd4WtoSBaX9IvraOTeFm6Ni3Ts1ucrhNKcus4dEiuzVo6pJQDmoEt3YYSS6NDHAlOEnfZcojtEIH-bwff6Ke2VQAIMNi2LfcZ3xPSrllitpYuwMSYlRwUVcVOdWv64wRmG'
-];
-
 const SHIVNER_SCREENS = [
   '/projects/shivner.png'
 ];
+
+const DESKTOP_ICON_WINDOW_IDS = {
+  about: 'about',
+  resume: 'resume',
+  education: 'education',
+  city: 'cityscan',
+  experience: 'experience',
+  kalpak: 'kalpak',
+  skills: 'skills',
+  edith: 'edith',
+  achievements: 'achievements',
+  ngo: 'shivner',
+  playground: 'playground',
+  other: 'projects'
+};
+
+const DESKTOP_PREVIEWS = {
+  city: CITYSCAN_SCREENS[0],
+  ngo: SHIVNER_SCREENS[0]
+};
+
+// Verified GitHub & live links sourced from Aditya Sawant Resume (6).pdf & projectsData.js
+const ITEM_LINKS = {
+  about: { label: 'About.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  resume: { label: 'Resume.pdf', type: 'PDF Document', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online', isResume: true },
+  education: { label: 'Education.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  experience: { label: 'Experience.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  skills: { label: 'Skills.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  achievements: { label: 'Achievements.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  playground: { label: 'Playground.app', type: 'Application', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+  city: { label: 'CityScan.app', type: 'Project Folder', github: 'https://github.com/RareDeadPool/AI-powered-infrastructure-Damage-Detection', live: 'https://city-scan-website.vercel.app/' },
+  kalpak: { label: 'Kalpak Web', type: 'Project Folder', github: 'https://github.com/RareDeadPool/kalpakinsulation', live: 'https://kalpakinsulation.online' },
+  edith: { label: 'E.D.I.T.H', type: 'Project Folder', github: 'https://github.com/RareDeadPool/E.D.I.T.H' },
+  ngo: { label: 'Shivner NGO', type: 'Project Folder', github: 'https://github.com/KishuKing/Shivner-Pratishthan-Frontend', live: 'https://www.shivnerpratishthan.org/' },
+  other: { label: 'Other Projects', type: 'Folder', github: 'https://github.com/RareDeadPool', live: 'https://www.aditya-sawant.online' },
+};
+
+function CustomDesktopItem({
+  item,
+  isSelected,
+  isRenaming,
+  iconSize,
+  onSelect,
+  onOpen,
+  onContextMenu,
+  onRenameSubmit,
+  onMoveEnd,
+  onDropIntoFolder,
+}) {
+  const ref = useRef(null);
+  const didDragRef = useRef(false);
+  const inputRef = useRef(null);
+  const [draft, setDraft] = useState(item.name);
+  const onMoveEndRef = useRef(onMoveEnd);
+  const onDropRef = useRef(onDropIntoFolder);
+
+  useEffect(() => {
+    onMoveEndRef.current = onMoveEnd;
+    onDropRef.current = onDropIntoFolder;
+  });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (typeof window === 'undefined' || !el) return;
+    gsap.set(el, { x: item.x, y: item.y });
+    const [inst] = Draggable.create(el, {
+      type: 'x,y',
+      edgeResistance: 0.65,
+      bounds: '#desktop-canvas',
+      cancel: 'input',
+      dragClickables: true,
+      minimumMovement: 6,
+      allowContextMenu: true,
+      onPress() {
+        didDragRef.current = false;
+      },
+      onDragStart() {
+        didDragRef.current = true;
+        el.style.zIndex = '48';
+      },
+      onDrag() {
+        clearDropHighlights();
+        const dropEl = findDropFolderTarget(el, this.pointerX, this.pointerY);
+        if (dropEl) dropEl.classList.add('di-drop-target');
+      },
+      onDragEnd() {
+        el.style.zIndex = '24';
+        const dropEl = findDropFolderTarget(el, this.pointerX, this.pointerY);
+        clearDropHighlights();
+
+        const targetFolderKey = dropEl?.getAttribute('data-drop-folder-id');
+        if (targetFolderKey && targetFolderKey !== `custom:${item.id}`) {
+          onDropRef.current?.({ kind: 'custom', id: item.id }, targetFolderKey);
+        } else {
+          onMoveEndRef.current?.(this.x, this.y);
+        }
+
+        setTimeout(() => {
+          didDragRef.current = false;
+        }, 0);
+      },
+    });
+    return () => inst?.kill();
+    // Initialize drag once per item id
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id]);
+
+  useEffect(() => {
+    if (isRenaming) {
+      setTimeout(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }, 20);
+    }
+  }, [isRenaming]);
+
+  const sizeClass = iconSize === 'small' ? 'di-small' : iconSize === 'large' ? 'di-large' : '';
+  const childCount = item.children?.length || 0;
+
+  return (
+    <div
+      ref={ref}
+      data-drag-id={item.id}
+      data-drop-folder-id={item.kind === 'folder' ? `custom:${item.id}` : undefined}
+      className={`custom-desk-item di-desk ${sizeClass} fixed left-0 top-0 z-[24] pointer-events-auto select-none`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (didDragRef.current || isRenaming) return;
+        onOpen();
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onSelect();
+        onContextMenu(e);
+      }}
+    >
+      <div className={`di-item ${isSelected ? 'di-sel' : ''}`}>
+        <span className="di-art">
+          {item.kind === 'folder' ? (
+            <DesktopFolderArt showSheets={childCount > 0} />
+          ) : (
+            <DesktopFileArt badge="TXT" color="#0a84ff" />
+          )}
+          {item.kind === 'folder' && childCount > 0 && (
+            <span className="di-badge">{childCount}</span>
+          )}
+        </span>
+
+        {isRenaming ? (
+          <input
+            ref={inputRef}
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => onRenameSubmit(draft)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onRenameSubmit(draft);
+              if (e.key === 'Escape') onRenameSubmit(item.name);
+            }}
+            className="w-24 text-center text-[11px] font-semibold bg-[#1c1c1e] text-white border border-[#0a84ff] rounded px-1 py-0.5 outline-none"
+          />
+        ) : (
+          <span className="di-label max-w-[104px] truncate">{item.name}</span>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // Project Preview Panel Configuration
 const PREVIEW_DATA = {
   cityscan: {
     title: 'CityScan.app',
-    subtitle: 'AI Infrastructure Damage Detection',
-    desc: 'AI-powered mobile app for detecting infrastructure damage using Flutter, YOLOv8, TFLite, GPS tagging, and report generation.',
-    chips: ['Flutter', 'YOLOv8', 'TFLite', 'GPS', 'PDF Reports'],
+    subtitle: 'AI-Based Road Defect Detection',
+    desc: 'Flutter mobile edge AI application using YOLOv8 and TensorFlow Lite for real-time detection of potholes, cracks and pipeline defects with offline inference.',
+    chips: ['Flutter', 'YOLOv8', 'TensorFlow Lite', 'GPS', 'Offline Inference'],
     accentColor: 'var(--project-cityscan)',
     id: 'cityscan'
   },
-  dataviz: {
-    title: 'DataViz.app',
-    subtitle: 'Interactive High-Dimensional Particle System',
-    desc: 'An interactive 3D WebGL particle system visualizing massive relational datasets at 60fps using custom GLSL shaders and force-directed node physics.',
-    chips: ['WebGL', 'Three.js', 'GLSL Shaders', 'Web Audio API', 'React'],
-    accentColor: 'var(--project-dataviz)',
-    id: 'dataviz'
+  kalpak: {
+    title: 'Kalpak Insulation',
+    subtitle: 'Client Website · Full-Stack Web Development',
+    desc: 'Responsive industrial insulation client website built with React, Vite, Tailwind CSS, React Router, GSAP, Framer Motion, Firebase, and EmailJS.',
+    chips: ['React', 'Vite', 'Tailwind CSS', 'Firebase', 'GSAP'],
+    accentColor: 'var(--project-kalpak)',
+    id: 'kalpak'
   },
-  baatcheet: {
-    title: 'Baatcheet.chat',
-    subtitle: 'Real-time Collaborative Channel Workspace',
-    desc: 'A collaborative real-time message board engine leveraging WebSockets, Redis adapters, caching channels, and MongoDB message storage.',
-    chips: ['React', 'Next.js', 'Socket.io', 'Redis', 'MongoDB', 'Tailwind'],
-    accentColor: 'var(--project-baatcheet)',
-    id: 'baatcheet'
+  edith: {
+    title: 'E.D.I.T.H',
+    subtitle: 'Local AI-Powered Windows Desktop Assistant',
+    desc: 'Ongoing local voice-driven Windows assistant in Python combining Whisper speech recognition, speech synthesis, ONNX inference, OCR, and UI automation.',
+    chips: ['Python', 'ONNX', 'Whisper', 'OCR', 'UI Automation'],
+    accentColor: 'var(--project-edith)',
+    id: 'edith'
   },
   shivner: {
-    title: 'Shivner.api',
-    subtitle: 'High-Performance Logistics Routing Engine',
-    desc: 'A high-throughput routing engine utilizing custom graph algorithms to calculate dynamic fleet transit maps under live traffic density.',
-    chips: ['Go', 'Rust', 'gRPC', 'PostgreSQL', 'Redis', 'Docker'],
+    title: 'Shivner NGO',
+    subtitle: 'NGO Management Website & Mobile App',
+    desc: 'NGO management website and mobile app for Shivner Pratishthan using React.js, Express.js, Node.js, MongoDB, React Native, and Razorpay donations.',
+    chips: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'React Native'],
     accentColor: 'var(--project-shivner)',
     id: 'shivner'
   },
   projects: {
     title: 'Other Projects',
-    subtitle: 'Creative Code & Open Source Utilities',
-    desc: 'An explorer directory compiling minor tools, backend API blueprints, microservices setups, and open-source scripts built during my workspace hacking.',
-    chips: ['Go API', 'Python CLI', 'Vite', 'Docker Compose', 'GitHub Actions'],
+    subtitle: 'Additional Builds & Experiments',
+    desc: 'Additional projects from the resume and internship work including Voice Guard (AI voice clone detection), Fitness App Development, and Portfolio OS.',
+    chips: ['Voice Guard', 'Flutter', 'ANN', 'TFLite', 'Firebase'],
     accentColor: '#818cf8',
     id: 'projects'
   },
   resume: {
     title: 'Resume.pdf',
-    subtitle: 'Professional Background & Accreditations',
-    desc: 'Downloadable PDF resume summarising academic credentials, core technical skillsets, and organizational roles (GDG Web Dev Core Member).',
-    chips: ['Aditya_Sawant_Resume.pdf', 'PDF', 'Downloadable'],
+    subtitle: 'Software Development Engineer CV',
+    desc: 'Updated interactive and downloadable PDF resume covering education, skills, Jinshaashan Info LLP internship, projects, GDG on Campus leadership, and hackathon wins.',
+    chips: ['Aditya Sawant Resume.pdf', 'PDF', 'Downloadable'],
     accentColor: '#ef4444',
     id: 'resume'
   },
@@ -170,7 +370,7 @@ const PREVIEW_DATA = {
     title: 'Developer Playground',
     subtitle: 'Mini Experiments & Sandbox',
     desc: 'An experimental sandbox environment isolating small web app bundles, custom styling, developer tools, and responsive components.',
-    chips: ['React', 'Next.js', 'Tailwind', 'Dynamic Imports'],
+    chips: ['React', 'Next.js', 'Tailwind', 'GSAP'],
     accentColor: '#a855f7',
     id: 'playground'
   }
@@ -194,12 +394,28 @@ export default function Desktop() {
   const [topZIndex, setTopZIndex] = useState(100);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isTopBarOpen, setIsTopBarOpen] = useState(false);
   const [activeTheme, setActiveTheme] = useState('1'); // '1', '2', '3', 'dark'
   const theme = 'dark';
   const [stickyNotes, setStickyNotes] = useState([]);
+  const [noteZCounter, setNoteZCounter] = useState(40);
   const [toast, setToast] = useState('');
-  const [hiddenFolders, setHiddenFolders] = useState([]);
   const [transparentDeadpool, setTransparentDeadpool] = useState('');
+
+  // Session-only OS desktop simulation state (resets on page refresh)
+  const [customItems, setCustomItems] = useState([]);
+  const [builtinFolderItems, setBuiltinFolderItems] = useState({});
+  const [hiddenIcons, setHiddenIcons] = useState([]);
+  const [selectedCustomId, setSelectedCustomId] = useState(null);
+  const [renamingId, setRenamingId] = useState(null);
+  const [iconSize, setIconSize] = useState('medium'); // 'small' | 'medium' | 'large'
+  const [sortOrder, setSortOrder] = useState('default'); // 'default' | 'name' | 'type'
+  const [showGreetingCard, setShowGreetingCard] = useState(true);
+  const [resetKey, setResetKey] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [clipboard, setClipboard] = useState(null);
+  const [contextMenu, setContextMenu] = useState(null);
+  const [propertiesItem, setPropertiesItem] = useState(null);
 
   // Dynamically remove white background from the Deadpool logo image
   useEffect(() => {
@@ -228,32 +444,6 @@ export default function Desktop() {
     };
   }, []);
 
-  const handleRemoveFolder = (id) => {
-    setHiddenFolders(prev => [...prev, id]);
-    showToastMsg(`Shortcut removed. Run 'restore' in Terminal to reset desktop.`);
-  };
-
-  const dragTargetsRef = useRef([]);
-  dragTargetsRef.current = [];
-  const addToDragTargets = (el) => {
-    if (el && !dragTargetsRef.current.includes(el)) {
-      dragTargetsRef.current.push(el);
-    }
-  };
-
-  // Custom folder colors state with persistence
-  const [folderColors, setFolderColors] = useState({
-    cityscan: 'yellow',
-    dataviz: 'yellow',
-    baatcheet: 'yellow',
-    shivner: 'yellow',
-    projects: 'yellow'
-  });
-
-  // Active Project Preview state
-  const [previewId, setPreviewId] = useState('cityscan');
-  const [hoveredCustom, setHoveredCustom] = useState(null); // 'projects' | 'resume' | 'playground' | null
-
   // Interactive googly eyes tracking coordinates refs
   const eyeLeftRef = useRef(null);
   const eyeRightRef = useRef(null);
@@ -263,31 +453,13 @@ export default function Desktop() {
 
 
 
-  // Load folder colors and theme on mount
+  // Set dark theme default on mount
   useEffect(() => {
-    const savedColors = localStorage.getItem('aditya-os-folder-colors');
-    if (savedColors) {
-      try {
-        setFolderColors(JSON.parse(savedColors));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    // Dark theme default on mount
     document.documentElement.classList.add('dark');
     document.documentElement.classList.remove('light');
     document.body.classList.remove('light-theme');
     localStorage.setItem('aditya-portfolio-theme', 'dark');
   }, []);
-
-  const handleFolderColorChange = (id, newColor) => {
-    setFolderColors(prev => {
-      const updated = { ...prev, [id]: newColor };
-      localStorage.setItem('aditya-os-folder-colors', JSON.stringify(updated));
-      return updated;
-    });
-    showToastMsg(`Folder "${id}" color changed to ${newColor}!`);
-  };
 
   // Initialize and load persistent elements
   useEffect(() => {
@@ -383,48 +555,33 @@ export default function Desktop() {
     };
   }, []);
 
-  // Initialize draggable greeting sticky note
+  // Initialize draggable greeting card (uses transform x,y so it moves freely both horizontally and vertically)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (greetingNoteRef.current) {
-      const dragInstances = Draggable.create(greetingNoteRef.current, {
-        type: 'left,top',
-        edgeResistance: 0.65,
-        bounds: '#desktop-canvas',
-      });
-      return () => {
-        if (dragInstances[0]) {
-          dragInstances[0].kill();
-        }
-      };
-    }
-  }, []);
+    const el = greetingNoteRef.current;
+    if (typeof window === 'undefined' || !mounted || isMobile || !showGreetingCard || !el) return;
 
-  // Initialize draggable folders and shortcuts
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const elements = dragTargetsRef.current;
-    let dragInstances = [];
-    if (elements.length > 0) {
-      dragInstances = Draggable.create(elements, {
-        type: 'x,y',
-        edgeResistance: 0.65,
-        bounds: '#desktop-canvas',
-        cancel: '.no-drag, button, a, select, input, textarea',
-        onDragStart: function () {
-          this.target.style.zIndex = '999';
-        },
-        onDragEnd: function () {
-          this.target.style.zIndex = '';
-        }
-      });
-    }
+    const initialX = Math.min(Math.max(300, Math.round(window.innerWidth * 0.24)), Math.max(300, window.innerWidth - 640));
+    const initialY = 148;
+    gsap.set(el, { x: initialX, y: initialY });
+
+    const [inst] = Draggable.create(el, {
+      type: 'x,y',
+      edgeResistance: 0.65,
+      bounds: '#desktop-canvas',
+      cancel: 'button, a, input, textarea',
+      allowContextMenu: true,
+      onDragStart() {
+        el.style.zIndex = '55';
+      },
+      onDragEnd() {
+        el.style.zIndex = '30';
+      },
+    });
+
     return () => {
-      dragInstances.forEach(inst => inst.kill());
+      inst?.kill();
     };
-  }, []);
-
-
+  }, [mounted, isMobile, showGreetingCard, resetKey]);
 
   // Sync sticky notes state to localStorage
   const saveStickyNotes = (notes) => {
@@ -462,12 +619,15 @@ export default function Desktop() {
           if (id === 'terminal') winTitle = 'Terminal';
           if (id === 'contact') winTitle = 'Contact.mail';
           if (id === 'cityscan') winTitle = 'CityScan.app';
-          if (id === 'dataviz') winTitle = 'DataViz.app';
-          if (id === 'baatcheet') winTitle = 'BaatCheet.chat';
+          if (id === 'kalpak') winTitle = 'Kalpak Insulation';
+          if (id === 'edith') winTitle = 'E.D.I.T.H';
           if (id === 'shivner') winTitle = 'Shivner NGO';
           if (id.startsWith('project-detail-')) {
             const projId = id.replace('project-detail-', '');
             winTitle = `${projId.toUpperCase()} Details`;
+          }
+          if (id.startsWith('custom-')) {
+            winTitle = id.startsWith('custom-file-') ? 'Notepad' : 'Explorer';
           }
         }
 
@@ -545,37 +705,476 @@ export default function Desktop() {
   };
 
   // Sticky Note handlers
-  const addStickyNote = () => {
-    const notesList = [...stickyNotes];
+  const addStickyNote = (posX, posY, initialText = '') => {
     const id = `note-${Date.now()}`;
-    const x = Math.max(50, Math.min(window.innerWidth - 260, 100 + Math.random() * 250));
-    const y = Math.max(100, Math.min(window.innerHeight - 300, 100 + Math.random() * 150));
+    const nextZ = noteZCounter + 1;
+    setNoteZCounter(nextZ);
+    const x = typeof posX === 'number'
+      ? Math.max(24, Math.min(window.innerWidth - 264, posX))
+      : Math.max(80, Math.min(window.innerWidth - 280, Math.round(window.innerWidth * 0.36 + Math.random() * 80)));
+    const y = typeof posY === 'number'
+      ? Math.max(64, Math.min(window.innerHeight - 280, posY))
+      : Math.max(96, Math.min(window.innerHeight - 300, 180 + Math.random() * 70));
     const newNote = {
       id,
       x,
       y,
-      text: "Double click to edit sticky note text..."
+      zIndex: nextZ,
+      title: 'Note',
+      color: 'peach',
+      autoFocus: true,
+      text: initialText,
     };
-    saveStickyNotes([...notesList, newNote]);
+    saveStickyNotes([...stickyNotes, newNote]);
+  };
+
+  const focusStickyNote = (id) => {
+    const nextZ = noteZCounter + 1;
+    setNoteZCounter(nextZ);
+    setStickyNotes((prev) => prev.map((n) => (n.id === id ? { ...n, zIndex: nextZ } : n)));
   };
 
   const updateStickyNoteText = (id, val) => {
-    const updated = stickyNotes.map(n => n.id === id ? { ...n, text: val } : n);
+    const updated = stickyNotes.map((n) => (n.id === id ? { ...n, text: val, autoFocus: false } : n));
+    saveStickyNotes(updated);
+  };
+
+  const updateStickyNoteTitle = (id, val) => {
+    const updated = stickyNotes.map((n) => (n.id === id ? { ...n, title: val } : n));
+    saveStickyNotes(updated);
+  };
+
+  const updateStickyNoteColor = (id, color) => {
+    const updated = stickyNotes.map((n) => (n.id === id ? { ...n, color } : n));
     saveStickyNotes(updated);
   };
 
   const deleteStickyNote = (id) => {
-    const filtered = stickyNotes.filter(n => n.id !== id);
+    const filtered = stickyNotes.filter((n) => n.id !== id);
     saveStickyNotes(filtered);
   };
 
-  const clearDesktopNotes = () => {
-    if (stickyNotes.length > 0) {
-      if (confirm("Are you sure you want to clear all desktop sticky notes?")) {
-        saveStickyNotes([]);
-      }
+  const copyToClipboard = (text, message = 'Copied to clipboard!') => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    showToastMsg(message);
+  };
+
+  const refreshDesktop = () => {
+    setIsRefreshing(true);
+    setContextMenu(null);
+    setTimeout(() => setIsRefreshing(false), 380);
+    showToastMsg('Desktop refreshed');
+  };
+
+  const createCustomItem = (kind, name, x, y, extra = {}) => {
+    const id = `custom-${kind}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const defaultName =
+      kind === 'folder'
+        ? `New Folder ${customItems.filter((i) => i.kind === 'folder').length + 1}`
+        : `New File ${customItems.filter((i) => i.kind === 'file').length + 1}.txt`;
+    const clampedX = Math.max(24, Math.min(window.innerWidth - 130, x ?? 360 + customItems.length * 22));
+    const clampedY = Math.max(64, Math.min(window.innerHeight - 150, y ?? 220 + customItems.length * 18));
+    const nextItem = {
+      id,
+      kind,
+      name: name || defaultName,
+      x: clampedX,
+      y: clampedY,
+      content: extra.content ?? '',
+      children: extra.children ?? [],
+    };
+    setCustomItems((prev) => [...prev, nextItem]);
+    setSelectedCustomId(id);
+    if (!name) setRenamingId(id);
+    showToastMsg(`Created ${nextItem.name} (resets on refresh)`);
+    return nextItem;
+  };
+
+  const openCustomItem = (item) => {
+    if (item.kind === 'file') {
+      openWindow(item.id, item.name);
+    } else {
+      openWindow(item.id, item.name);
     }
   };
+
+  const deleteCustomItem = (id) => {
+    setCustomItems((prev) => prev.filter((item) => item.id !== id));
+    closeWindow(id);
+    showToastMsg('Item deleted (session only)');
+  };
+
+  // True OS drag-and-drop: move any built-in or custom item into any built-in or custom folder
+  const handleDropIntoFolder = (dragged, targetFolderKey) => {
+    const [targetType, targetId] = targetFolderKey.split(':');
+    if (!targetType || !targetId) return;
+
+    // Resolve dragged payload
+    let movedEntry = null;
+    let removeFromCustomRoot = false;
+    let hideBuiltinId = null;
+
+    if (dragged.kind === 'custom') {
+      const found = customItems.find((i) => i.id === dragged.id);
+      if (!found) return;
+      if (targetType === 'custom' && targetId === found.id) return;
+      movedEntry = found;
+      removeFromCustomRoot = true;
+    } else if (dragged.kind === 'builtin') {
+      const meta = ITEM_LINKS[dragged.id];
+      if (!meta) return;
+      if (targetType === 'builtin' && targetId === dragged.id) return;
+      movedEntry = {
+        id: `builtin-ref-${dragged.id}-${Date.now()}`,
+        kind: 'builtin',
+        appId: dragged.id,
+        name: meta.label,
+      };
+      hideBuiltinId = dragged.id;
+    }
+    if (!movedEntry) return;
+
+    if (targetType === 'custom') {
+      const targetFolder = findCustomItemDeep(customItems, targetId);
+      if (!targetFolder || targetFolder.kind !== 'folder') return;
+      // Avoid dropping a folder inside one of its own descendants
+      if (movedEntry.kind === 'folder' && findCustomItemDeep(movedEntry.children || [], targetId)) {
+        showToastMsg("Can't move a folder into itself.");
+        return;
+      }
+
+      setCustomItems((prev) => {
+        const withoutMoved = removeFromCustomRoot
+          ? prev.filter((i) => i.id !== movedEntry.id)
+          : prev;
+        return updateCustomItemDeep(withoutMoved, targetId, (folder) => ({
+          ...folder,
+          children: [...(folder.children || []), movedEntry],
+        }));
+      });
+      if (hideBuiltinId) {
+        setHiddenIcons((prev) => (prev.includes(hideBuiltinId) ? prev : [...prev, hideBuiltinId]));
+      }
+      showToastMsg(`Moved "${movedEntry.name}" into "${targetFolder.name}"`);
+    } else if (targetType === 'builtin') {
+      const targetMeta = ITEM_LINKS[targetId];
+      if (!targetMeta) return;
+      if (removeFromCustomRoot) {
+        setCustomItems((prev) => prev.filter((i) => i.id !== movedEntry.id));
+      }
+      if (hideBuiltinId) {
+        setHiddenIcons((prev) => (prev.includes(hideBuiltinId) ? prev : [...prev, hideBuiltinId]));
+      }
+      setBuiltinFolderItems((prev) => ({
+        ...prev,
+        [targetId]: [...(prev[targetId] || []), movedEntry],
+      }));
+      showToastMsg(`Moved "${movedEntry.name}" into "${targetMeta.label}"`);
+    }
+  };
+
+  const moveItemBackToDesktop = (entry, sourceType, sourceId) => {
+    if (sourceType === 'custom') {
+      setCustomItems((prev) => {
+        const stripped = updateCustomItemDeep(prev, sourceId, (folder) => ({
+          ...folder,
+          children: (folder.children || []).filter((ch) => ch.id !== entry.id),
+        }));
+        if (entry.kind === 'builtin') return stripped;
+        return [...stripped, { ...entry, x: 360 + stripped.length * 18, y: 200 + stripped.length * 16 }];
+      });
+    } else if (sourceType === 'builtin') {
+      setBuiltinFolderItems((prev) => ({
+        ...prev,
+        [sourceId]: (prev[sourceId] || []).filter((ch) => ch.id !== entry.id),
+      }));
+      if (entry.kind !== 'builtin') {
+        setCustomItems((prev) => [...prev, { ...entry, x: 360 + prev.length * 18, y: 200 + prev.length * 16 }]);
+      }
+    }
+    if (entry.kind === 'builtin' && entry.appId) {
+      setHiddenIcons((prev) => prev.filter((id) => id !== entry.appId));
+    }
+    showToastMsg(`Moved "${entry.name}" back to Desktop`);
+  };
+
+  const findStoredFileAnywhere = (fileId) => {
+    const inCustom = findCustomItemDeep(customItems, fileId);
+    if (inCustom) return inCustom;
+    for (const list of Object.values(builtinFolderItems)) {
+      const found = findCustomItemDeep(list, fileId);
+      if (found) return found;
+    }
+    return null;
+  };
+
+  const updateStoredFileAnywhere = (fileId, updater) => {
+    setCustomItems((prev) => updateCustomItemDeep(prev, fileId, updater));
+    setBuiltinFolderItems((prev) => {
+      const next = {};
+      for (const [k, list] of Object.entries(prev)) {
+        next[k] = updateCustomItemDeep(list, fileId, updater);
+      }
+      return next;
+    });
+  };
+
+  const findCustomItemDeep = (items, targetId) => {
+    for (const item of items) {
+      if (item.id === targetId) return item;
+      if (item.children?.length) {
+        const found = findCustomItemDeep(item.children, targetId);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  const updateCustomItemDeep = (items, targetId, updater) =>
+    items.map((item) => {
+      if (item.id === targetId) return updater(item);
+      if (item.children?.length) {
+        return { ...item, children: updateCustomItemDeep(item.children, targetId, updater) };
+      }
+      return item;
+    });
+
+  const openDesktopContextMenu = (x, y) => {
+    setSelectedCustomId(null);
+    setContextMenu({
+      x,
+      y,
+      items: [
+        {
+          label: 'View',
+          icon: SlidersHorizontal,
+          submenu: [
+            { label: 'Large icons', checked: iconSize === 'large', onClick: () => setIconSize('large') },
+            { label: 'Medium icons', checked: iconSize === 'medium', onClick: () => setIconSize('medium') },
+            { label: 'Small icons', checked: iconSize === 'small', onClick: () => setIconSize('small') },
+            { type: 'divider' },
+            {
+              label: showGreetingCard ? 'Hide greeting card' : 'Show greeting card',
+              icon: showGreetingCard ? EyeOff : Eye,
+              onClick: () => setShowGreetingCard((v) => !v),
+            },
+            {
+              label: 'Reset positions',
+              icon: RotateCcw,
+              onClick: () => {
+                setResetKey((k) => k + 1);
+                showToastMsg('Desktop positions reset');
+              },
+            },
+          ],
+        },
+        {
+          label: 'Sort by',
+          icon: ArrowUpDown,
+          submenu: [
+            { label: 'Default order', checked: sortOrder === 'default', onClick: () => setSortOrder('default') },
+            { label: 'Name (A–Z)', checked: sortOrder === 'name', onClick: () => setSortOrder('name') },
+            { label: 'Item type', checked: sortOrder === 'type', onClick: () => setSortOrder('type') },
+          ],
+        },
+        { label: 'Refresh', icon: RefreshCw, shortcut: 'F5', onClick: refreshDesktop },
+        { type: 'divider' },
+        {
+          label: 'New',
+          icon: Plus,
+          submenu: [
+            { label: 'Folder', icon: FolderPlus, onClick: () => createCustomItem('folder', '', x, y) },
+            { label: 'Text Document', icon: FilePlus, onClick: () => createCustomItem('file', '', x, y) },
+            { label: 'Sticky Note', icon: StickyIcon, onClick: () => addStickyNote(x, y, '') },
+          ],
+        },
+        {
+          label: 'Paste',
+          icon: Clipboard,
+          disabled: !clipboard,
+          onClick: () => {
+            if (!clipboard) return;
+            if (clipboard.kind === 'custom') {
+              createCustomItem(clipboard.item.kind, `${clipboard.item.name} - Copy`, x, y, {
+                content: clipboard.item.content,
+                children: clipboard.item.children || [],
+              });
+            } else if (clipboard.kind === 'link') {
+              createCustomItem('file', `${clipboard.label} Link.txt`, x, y, {
+                content: `${clipboard.label}\n${clipboard.url}`,
+              });
+            }
+          },
+        },
+        { type: 'divider' },
+        { label: 'Open in Terminal', icon: TermIcon, onClick: () => openWindow('terminal') },
+        {
+          label: 'Restore hidden icons',
+          icon: RotateCcw,
+          disabled: hiddenIcons.length === 0,
+          onClick: () => {
+            setHiddenIcons([]);
+            showToastMsg('All desktop icons restored');
+          },
+        },
+        {
+          label: 'Reset Desktop',
+          icon: RotateCcw,
+          onClick: () => {
+            setCustomItems([]);
+            setBuiltinFolderItems({});
+            setHiddenIcons([]);
+            setSortOrder('default');
+            setIconSize('medium');
+            setShowGreetingCard(true);
+            setResetKey((k) => k + 1);
+            showToastMsg('Desktop reset to default');
+          },
+        },
+      ],
+    });
+  };
+
+  const openIconContextMenu = (e, iconId, label) => {
+    const meta = ITEM_LINKS[iconId] || { label, type: 'Application', github: 'https://github.com/RareDeadPool' };
+    const copyUrl = meta.isResume
+      ? `${window.location.origin}${RESUME_PDF_URL}`
+      : meta.github;
+    const copyLabel = meta.isResume ? 'Copy Resume Link' : 'Copy GitHub Link';
+
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      items: [
+        {
+          label: 'Open',
+          icon: ExternalLink,
+          onClick: () => openWindow(DESKTOP_ICON_WINDOW_IDS[iconId] ?? iconId),
+        },
+        { type: 'divider' },
+        {
+          label: copyLabel,
+          icon: Copy,
+          onClick: () => {
+            copyToClipboard(copyUrl, `${copyLabel.replace('Copy ', '')} copied!`);
+            setClipboard({ kind: 'link', label: meta.label, url: copyUrl });
+          },
+        },
+        ...(meta.live
+          ? [
+              {
+                label: 'Copy Live URL',
+                icon: Copy,
+                onClick: () => {
+                  copyToClipboard(meta.live, 'Live URL copied!');
+                  setClipboard({ kind: 'link', label: `${meta.label} Live`, url: meta.live });
+                },
+              },
+            ]
+          : []),
+        ...(meta.isResume
+          ? [
+              {
+                label: 'Download PDF',
+                icon: Download,
+                onClick: downloadResumePDF,
+              },
+            ]
+          : []),
+        { type: 'divider' },
+        {
+          label: 'Delete (Session)',
+          icon: Trash2,
+          danger: true,
+          onClick: () => {
+            setHiddenIcons((prev) => (prev.includes(iconId) ? prev : [...prev, iconId]));
+            showToastMsg(`${label} hidden (Refresh or /restore to bring back)`);
+          },
+        },
+        {
+          label: 'Properties',
+          icon: Info,
+          onClick: () =>
+            setPropertiesItem({
+              name: meta.label,
+              typeLabel: meta.type,
+              location: 'Desktop',
+              github: meta.github,
+              live: meta.live,
+              note: 'Built-in portfolio item',
+            }),
+        },
+      ],
+    });
+  };
+
+  const openCustomContextMenu = (e, item) => {
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      items: [
+        { label: 'Open', icon: ExternalLink, onClick: () => openCustomItem(item) },
+        { type: 'divider' },
+        {
+          label: 'Copy',
+          icon: Copy,
+          onClick: () => {
+            setClipboard({ kind: 'custom', item });
+            copyToClipboard(
+              item.kind === 'file' ? item.content || item.name : item.name,
+              `${item.name} copied!`
+            );
+          },
+        },
+        { label: 'Rename', icon: Pencil, onClick: () => setRenamingId(item.id) },
+        {
+          label: 'Delete',
+          icon: Trash2,
+          danger: true,
+          onClick: () => deleteCustomItem(item.id),
+        },
+        { type: 'divider' },
+        {
+          label: 'Properties',
+          icon: Info,
+          onClick: () =>
+            setPropertiesItem({
+              name: item.name,
+              typeLabel: item.kind === 'folder' ? 'File Folder' : 'Text Document (.txt)',
+              location: 'Desktop',
+              size:
+                item.kind === 'folder'
+                  ? `${item.children?.length || 0} item(s)`
+                  : `${(item.content || '').length} bytes`,
+              note: 'Session only (resets on refresh)',
+            }),
+        },
+      ],
+    });
+  };
+
+  // Global right-click listener for empty desktop area (keeps wallpaper pointer ripples working)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !mounted || isMobile) return;
+    const handleContextMenu = (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('.lg-window, .di-item, .custom-desk-item, .lg-glass, .lg-modal, nav, header, input, textarea')) {
+        return;
+      }
+      e.preventDefault();
+      openDesktopContextMenu(e.clientX, e.clientY);
+    };
+    const handleClearSelection = () => setSelectedCustomId(null);
+    window.addEventListener('contextmenu', handleContextMenu);
+    window.addEventListener('click', handleClearSelection);
+    return () => {
+      window.removeEventListener('contextmenu', handleContextMenu);
+      window.removeEventListener('click', handleClearSelection);
+    };
+  });
 
   const handleLaunchItem = (item) => {
     if (item.type === 'file' || item.type === 'folder' || item.type === 'app' || item.type === 'project' || item.type === 'command') {
@@ -589,11 +1188,11 @@ export default function Desktop() {
     }
   };
 
-  // Download original resume PDF
+  // Download updated resume PDF
   const downloadResumePDF = () => {
     const link = document.createElement('a');
-    link.href = '/resume/Aditya%20Sawant%20Resume.pdf';
-    link.download = 'Aditya Sawant Resume.pdf';
+    link.href = RESUME_PDF_URL;
+    link.download = RESUME_DOWNLOAD_NAME;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -654,7 +1253,7 @@ export default function Desktop() {
   }
 
   if (!mounted) {
-    return <div className="min-h-screen w-full bg-[#0d0d10]" />;
+    return <div className="min-h-screen w-full" style={{ background: "radial-gradient(ellipse at 55% 45%, #04222a 0%, #020b10 50%, #020206 100%)" }} />;
   }
 
   if (isMobile) {
@@ -671,31 +1270,30 @@ export default function Desktop() {
   return (
     <div className="flex flex-col flex-1 h-screen w-screen relative overflow-hidden select-none">
 
-      {/* Background configurations */}
-      <div className="desktop-dot-grid" />
-      <div className="center-purple-glow" />
+      {/* Procedural Silk Ribbons Wallpaper */}
+      <SilkWallpaper />
 
-      {/* Liquid Fluid WebGL Animation Background */}
-      <div className="absolute inset-0 pointer-events-none z-0 blur-[32px] opacity-70">
-        <LiquidFluid
-          BLOOM={true}
-          BLOOM_INTENSITY={0.15}
-          SUNRAYS={false}
-          BRAND_COLOR_INTENSITY={0.15}
-          SPLAT_RADIUS={0.12}
-          DENSITY_DISSIPATION={1.8}
-          AUTOPLAY={false}
-        />
-      </div>
+      {/* Auto-hide macOS-style Top Edge Hover Trigger */}
+      <div
+        className="fixed top-0 inset-x-0 h-3 z-[100000] pointer-events-auto"
+        onMouseEnter={() => setIsTopBarOpen(true)}
+        aria-hidden="true"
+      />
 
-      {/* SVG Mountain backdrops at the bottom (Matches screenshot 2) */}
-      <svg className="mountain-backdrop" viewBox="0 0 1440 250" fill="none" preserveAspectRatio="none">
-        <path d="M0 200 L120 160 L320 220 L580 130 L800 210 L1080 140 L1280 220 L1440 180 L1440 250 L0 250 Z" fill="#1b1b1f" opacity="0.4" />
-        <path d="M0 220 L220 180 L450 230 L720 150 L950 220 L1150 170 L1440 240 L1440 250 L0 250 Z" fill="#131315" opacity="0.75" />
-      </svg>
-
-      {/* Top Header Navigation (Designer portfolio style, Matches screen.png) */}
-      <header className="fixed top-0 inset-x-0 h-11 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] flex items-center justify-between px-6 z-40 select-none text-[var(--header-text)]">
+      {/* Top Header Navigation (Reveals on top-edge hover like macOS) */}
+      <header
+        onMouseEnter={() => setIsTopBarOpen(true)}
+        onMouseLeave={() => setIsTopBarOpen(false)}
+        onFocus={() => setIsTopBarOpen(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setIsTopBarOpen(false);
+        }}
+        className={`lg-bar fixed top-0 inset-x-0 h-11 flex items-center justify-between px-6 z-[100001] select-none text-[#f3f4f7] transition-all duration-250 ease-out ${
+          isTopBarOpen
+            ? 'translate-y-0 opacity-100 pointer-events-auto'
+            : '-translate-y-full opacity-0 pointer-events-none'
+        }`}
+      >
         {/* Left name + Interactive Googly Eyes */}
         <div className="flex items-center gap-3">
           {/* Mockup A. circular icon branding */}
@@ -715,29 +1313,29 @@ export default function Desktop() {
         </div>
 
         {/* Right action options */}
-        <div className="flex items-center gap-3">
-          <a href="https://github.com/RareDeadPool" target="_blank" rel="noopener noreferrer" className="w-7 h-7 bg-white/5 border border-white/5 rounded-full flex items-center justify-center text-zinc-400 hover:bg-white/10 hover:text-white transition-all bg-[var(--header-icon-btn)] hover:bg-[var(--header-icon-btn-hover)] border-[var(--glass-border)]">
-            <Github className="w-4 h-4" />
+        <div className="flex items-center gap-2.5">
+          <a href="https://github.com/RareDeadPool" target="_blank" rel="noopener noreferrer" className="lg-inner w-7 h-7 rounded-full flex items-center justify-center text-[#cfd5dd] hover:bg-white/[0.12] hover:text-white transition-all">
+            <Github className="w-3.5 h-3.5" />
           </a>
-          <a href="https://www.linkedin.com/in/aditya-sawant-25932527b/" target="_blank" rel="noopener noreferrer" className="w-7 h-7 bg-white/5 border border-white/5 rounded-full flex items-center justify-center text-zinc-400 hover:bg-white/10 hover:text-white transition-all bg-[var(--header-icon-btn)] hover:bg-[var(--header-icon-btn-hover)] border-[var(--glass-border)]">
-            <Linkedin className="w-4 h-4" />
+          <a href="https://www.linkedin.com/in/aditya-sawant-2480adi/" target="_blank" rel="noopener noreferrer" className="lg-inner w-7 h-7 rounded-full flex items-center justify-center text-[#cfd5dd] hover:bg-white/[0.12] hover:text-white transition-all">
+            <Linkedin className="w-3.5 h-3.5" />
           </a>
-          <button onClick={() => openWindow('contact')} className="w-7 h-7 bg-white/5 border border-white/5 rounded-full flex items-center justify-center text-zinc-400 hover:bg-white/10 hover:text-white transition-all cursor-pointer bg-[var(--header-icon-btn)] hover:bg-[var(--header-icon-btn-hover)] border-[var(--glass-border)]">
-            <Mail className="w-4 h-4" />
+          <button onClick={() => openWindow('contact')} className="lg-inner w-7 h-7 rounded-full flex items-center justify-center text-[#cfd5dd] hover:bg-white/[0.12] hover:text-white transition-all cursor-pointer">
+            <Mail className="w-3.5 h-3.5" />
           </button>
 
-          <div className="w-[1px] h-4 bg-white/10 mx-1 opacity-50" />
+          <div className="w-[1px] h-4 bg-white/10 mx-1" />
 
           <button
             onClick={downloadResumePDF}
-            className="flex items-center gap-1.5 bg-white/5 border border-white/5 text-zinc-300 font-semibold text-[11px] px-3 py-1 rounded-lg hover:bg-white/10 hover:text-white transition-all cursor-pointer border-[var(--glass-border)]"
+            className="lg-inner flex items-center gap-1.5 text-[#e6eaf0] font-medium text-[11px] px-3 py-1 rounded-full hover:bg-white/[0.12] hover:text-white transition-all cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Get CV
           </button>
 
           <button
             onClick={handleShareLink}
-            className="flex items-center gap-1.5 bg-indigo-500/20 border border-indigo-500/20 text-indigo-300 font-semibold text-[11px] px-3 py-1 rounded-lg hover:bg-indigo-500/35 hover:text-indigo-200 transition-all cursor-pointer"
+            className="lg-btn-accent flex items-center gap-1.5 font-medium text-[11px] px-3 py-1 rounded-full cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" /> Share
           </button>
@@ -745,107 +1343,52 @@ export default function Desktop() {
       </header>
 
       {/* Main desktop workspace area */}
-      <main id="desktop-canvas" className="flex-1 w-full h-full relative z-10 select-none">
+      <main id="desktop-canvas" className="flex-1 w-full h-full relative z-10 select-none pointer-events-none">
 
         {/* Absolutely Floating Desktop Search Pill */}
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 w-full max-w-lg px-4 z-[99] select-none pointer-events-auto">
-          <div
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 w-full max-w-lg px-4 z-[99] select-none pointer-events-auto">
+          <button
+            type="button"
             onClick={() => setIsSearchOpen(true)}
-            className="flex items-center border rounded-full h-11 w-full px-4 gap-3 cursor-pointer shadow-lg transition-all duration-300 hover:scale-[1.01] border-[var(--glass-border)] bg-[var(--glass-bg)] justify-between"
+            className="lg-glass lg-interactive flex items-center rounded-full h-12 w-full px-5 gap-3 cursor-pointer justify-between text-left"
           >
-            <div className="flex items-center gap-3">
-              <Search className="w-4.5 h-4.5 text-zinc-400" />
-              <span className="text-[13px] text-zinc-400 font-sans">Search case studies, skills, commands...</span>
+            <div className="relative z-10 flex items-center gap-3">
+              <Search className="w-4 h-4 text-[#d5dce4]/80" />
+              <span className="text-[13.5px] font-medium text-[#e4e7ec]/80 font-sans">Search case studies, skills, commands...</span>
             </div>
-            <div className="flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded border border-white/5 text-[10px] text-zinc-400 font-mono select-none">
+            <div className="lg-inner relative z-10 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium text-[#e4e7ec]/80 font-mono select-none">
               <span>⌘</span>
               <span>K</span>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Desktop Layout Grid (Main grid + widgets sidebar) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 h-full px-6 pt-12 pb-4 select-none items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_328px] gap-8 h-full px-6 pt-14 pb-3 select-none items-stretch">
 
-          {/* LEFT/CENTER DESKTOP: Aligned vertical columns of apps */}
-          <div className="flex-grow flex gap-10 p-2 pt-2 pb-2 z-20 overflow-hidden select-none justify-start items-start">
-
-            {/* Column 1: Identity & System Apps */}
-            <div className="flex flex-col gap-3 items-center">
-              {!hiddenFolders.includes('about') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="about" title="About.app" onDoubleClick={() => openWindow('about')} color="blue" onRemove={() => handleRemoveFolder('about')} />
-                </div>
+          {/* LEFT/CENTER DESKTOP: 2-column desktop icons */}
+          <div className={`flex-grow flex px-2 pb-2 pt-0 z-20 overflow-visible select-none justify-start items-start transition-opacity duration-200 ${isRefreshing ? 'opacity-45' : 'opacity-100'}`}>
+            <DesktopIcons
+              onOpen={(id) => openWindow(DESKTOP_ICON_WINDOW_IDS[id] ?? id)}
+              onContextMenu={openIconContextMenu}
+              onDropIntoFolder={handleDropIntoFolder}
+              previews={DESKTOP_PREVIEWS}
+              folderCounts={Object.fromEntries(
+                Object.entries(builtinFolderItems).map(([k, list]) => [k, list.length])
               )}
-              {!hiddenFolders.includes('education') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="education" title="Education.app" onDoubleClick={() => openWindow('education')} color="purple" onRemove={() => handleRemoveFolder('education')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('experience') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="experience" title="Experience.app" onDoubleClick={() => openWindow('experience')} color="indigo" onRemove={() => handleRemoveFolder('experience')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('skills') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="skills" title="Skills.app" onDoubleClick={() => openWindow('skills')} color="teal" onRemove={() => handleRemoveFolder('skills')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('achievements') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="achievements" title="Achievements.app" onDoubleClick={() => openWindow('achievements')} color="pink" onRemove={() => handleRemoveFolder('achievements')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('playground') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="playground" title="Playground.app" onDoubleClick={() => openWindow('playground')} color="purple" onRemove={() => handleRemoveFolder('playground')} />
-                </div>
-              )}
-            </div>
-
-            {/* Column 2: Documents & Projects */}
-            <div className="flex flex-col gap-3 items-center">
-              {!hiddenFolders.includes('resume') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="resume" title="Resume.pdf" onDoubleClick={() => openWindow('resume')} color="dark" onRemove={() => handleRemoveFolder('resume')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('cityscan') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="cityscan" title="CityScan.app" accentColor="var(--project-cityscan)" screens={CITYSCAN_SCREENS} onDoubleClick={() => openWindow('cityscan')} color={folderColors.cityscan} onColorChange={handleFolderColorChange} onRemove={() => handleRemoveFolder('cityscan')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('dataviz') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="dataviz" title="DataViz.app" accentColor="var(--project-dataviz)" screens={DATAVIZ_SCREENS} onDoubleClick={() => openWindow('dataviz')} color={folderColors.dataviz} onColorChange={handleFolderColorChange} onRemove={() => handleRemoveFolder('dataviz')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('baatcheet') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="baatcheet" title="BaatCheet.chat" accentColor="var(--project-baatcheet)" screens={BAATCHEET_SCREENS} onDoubleClick={() => openWindow('baatcheet')} color={folderColors.baatcheet} onColorChange={handleFolderColorChange} onRemove={() => handleRemoveFolder('baatcheet')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('shivner') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="shivner" title="Shivner NGO" accentColor="var(--project-shivner)" screens={SHIVNER_SCREENS} onDoubleClick={() => openWindow('shivner')} color={folderColors.shivner} onColorChange={handleFolderColorChange} onRemove={() => handleRemoveFolder('shivner')} />
-                </div>
-              )}
-              {!hiddenFolders.includes('projects') && (
-                <div ref={addToDragTargets} className="draggable-shortcut select-none">
-                  <Folder id="projects" title="Other Projects" accentColor="#818cf8" onDoubleClick={() => openWindow('projects')} color={folderColors.projects} onColorChange={handleFolderColorChange} onRemove={() => handleRemoveFolder('projects')} />
-                </div>
-              )}
-            </div>
-
+              iconSize={iconSize}
+              sortOrder={sortOrder}
+              hiddenIds={hiddenIcons}
+              resetKey={resetKey}
+            />
           </div>
 
-          {/* RIGHT SIDEBAR: Stacked Glass Widgets */}
+          {/* RIGHT SIDEBAR: Clean Dark Matte-Frosted Widgets */}
           <motion.aside
             initial={{ x: 30, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-            className="hidden lg:flex flex-col gap-2.5 w-[340px] flex-shrink-0 z-20 select-none overflow-hidden"
+            className="hidden lg:flex flex-col gap-3 w-[328px] flex-shrink-0 z-20 select-none overflow-visible pointer-events-auto"
           >
             {/* Clock Widget */}
             <AnalogClock />
@@ -853,139 +1396,158 @@ export default function Desktop() {
             {/* Playground Widget */}
             <div
               onClick={() => openWindow('playground')}
-              className="backdrop-blur-2xl border rounded-2xl p-3.5 shadow-2xl cursor-pointer hover:bg-white/10 hover:border-white/15 transition-all duration-300 hover:scale-[1.02] border-[var(--glass-border)] bg-[var(--glass-bg)] flex flex-col gap-2.5 text-left"
+              className="lg-glass lg-interactive rounded-[24px] p-4 cursor-pointer flex flex-col gap-3 text-left"
             >
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Play className="w-4 h-4 text-purple-400 fill-purple-500/10" />
-                  <h3 className="font-sans text-[10px] font-bold text-[var(--widget-title)] uppercase tracking-widest leading-none">
-                    Motion Playground
+                <div className="flex items-center gap-2.5">
+                  <span className="lg-tile-blue w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0">
+                    <Play className="w-3.5 h-3.5 fill-current/15" />
+                  </span>
+                  <h3 className="font-sans text-[13.5px] font-semibold text-[#f3f4f7] leading-none">
+                    Playground
                   </h3>
                 </div>
-                <span className="text-[9px] font-mono font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">Active Lab</span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[11.5px] text-[var(--widget-text)] leading-normal font-semibold">
-                  Frontend experiments with motion and physics.
+                <span className="flex items-center gap-1.5 text-[10px] font-medium text-[#b9d4ec] bg-[#93b8d9]/12 border border-[#93b8d9]/20 px-2.5 py-1 rounded-full leading-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#b9d4ec]" />
+                  Live
                 </span>
-                <div className="bg-black/45 border border-white/5 rounded-lg p-2 font-mono text-[9.5px] text-zinc-400 flex flex-col gap-1">
-                  <span className="text-purple-400 font-bold select-none">&gt; run motion-lab</span>
-                  <span className="text-emerald-400 font-bold select-none">Status: Ready to interact</span>
-                </div>
               </div>
-              <button className="w-full bg-purple-500/15 border border-purple-500/25 hover:bg-purple-500/25 text-purple-300 text-[10px] font-bold py-1.5 rounded-xl transition cursor-pointer select-none">
+              <p className="text-[12px] text-[#cfd5dd]/80 leading-snug">
+                Interactive motion, physics, and UI experiments.
+              </p>
+              <button
+                type="button"
+                className="lg-inner w-full hover:bg-white/[0.1] text-[#f3f4f7] text-[11px] font-semibold py-2 rounded-full transition-colors cursor-pointer select-none"
+              >
                 Open Playground
               </button>
             </div>
 
             {/* Tech stack tags widget */}
-            <div className="backdrop-blur-2xl border rounded-2xl p-3.5 shadow-2xl transition-all duration-300 hover:scale-[1.02] border-[var(--glass-border)] bg-[var(--glass-bg)]">
-              <div className="flex items-center gap-2 mb-1.5">
-                <Cpu className="w-4 h-4 text-purple-400" />
-                <h3 className="font-sans text-[10px] font-bold text-[var(--widget-title)] uppercase tracking-widest leading-none">
+            <div className="lg-glass rounded-[24px] p-4">
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="lg-tile-blue w-8 h-8 rounded-[10px] flex items-center justify-center flex-shrink-0">
+                  <Cpu className="w-3.5 h-3.5" />
+                </span>
+                <h3 className="font-sans text-[13.5px] font-semibold text-[#f3f4f7] leading-none">
                   Tech Stack
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {['React', 'Next.js', 'TypeScript', 'Flutter', 'Node.js', 'Python', 'Tailwind', 'MongoDB', 'PostgreSQL', 'Figma', 'Vercel'].map(chip => (
-                  <span key={chip} className="px-2 py-0.5 rounded-lg text-[9.5px] font-semibold text-[var(--widget-text)] hover:bg-purple-500/20 hover:border-purple-500/30 transition-all cursor-default bg-[var(--card-bg)] border border-[var(--card-border)]">{chip}</span>
+              <div className="flex flex-wrap gap-1.5">
+                {['Java', 'Python', 'React.js', 'Node.js', 'Express.js', 'Flutter', 'React Native', 'Tailwind CSS', 'MongoDB', 'Firebase', 'YOLOv8', 'TFLite', 'Git'].map(chip => (
+                  <span key={chip} className="lg-chip px-2.5 py-1 rounded-full text-[10.5px] font-medium cursor-default">{chip}</span>
                 ))}
               </div>
             </div>
 
-            {/* Latest Achievement Widget */}
-            <div className="backdrop-blur-2xl border rounded-2xl p-3.5 shadow-2xl relative overflow-hidden transition-all duration-300 hover:scale-[1.02] border-[var(--glass-border)] bg-[var(--glass-bg)] flex flex-col gap-2">
-              <div className="absolute -right-8 -top-8 w-24 h-24 bg-yellow-500/5 blur-3xl rounded-full" />
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-yellow-400" />
-                  <h3 className="font-sans text-[10px] font-bold text-[var(--widget-title)] uppercase tracking-widest leading-none">
-                    Latest Milestone
-                  </h3>
-                </div>
-                <span className="text-[9px] font-mono font-bold text-yellow-400 bg-yellow-500/10 px-2 py-0.5 rounded border border-yellow-500/20">Active</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-left">
-                <div className="w-9 h-9 rounded-lg border flex items-center justify-center bg-[var(--card-bg)] border-[var(--card-border)] flex-shrink-0 select-none p-1.5">
-                  <GoogleIcon className="w-5 h-5" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[12px] text-[var(--widget-header)] font-semibold leading-snug">
-                    Became GDG Web-Development Core Member at Amity University
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Get in Touch Widget (Link button, Matches screen.png) */}
-            <a
-              href="mailto:sawantaditya0708@gmail.com"
-              className="backdrop-blur-2xl border rounded-2xl p-3.5 shadow-2xl hover:bg-white/10 hover:border-white/15 cursor-pointer group flex items-center justify-between transition-all duration-300 hover:scale-[1.02] border-[var(--glass-border)] bg-[var(--glass-bg)]"
+            {/* Get in Touch Widget */}
+            <button
+              type="button"
+              onClick={() => openWindow('contact')}
+              className="lg-glass lg-interactive rounded-[24px] p-4 cursor-pointer group flex items-center justify-between w-full text-left"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg border flex items-center justify-center text-[var(--widget-header)] bg-[var(--card-bg)] border-[var(--card-border)]">
-                  <Mail className="w-4.5 h-4.5" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="lg-tile-peach w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-4 h-4" />
                 </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-[9px] font-bold tracking-wider text-[var(--widget-title)] uppercase leading-none">Get in touch</span>
-                  <span className="text-[12px] text-[var(--widget-header)] font-semibold mt-1 leading-none hover:underline">sawantaditya0708@gmail.com</span>
-                  <span className="text-[10px] text-[var(--widget-title)] mt-0.5 leading-none">Let's build something amazing.</span>
+                <div className="flex flex-col text-left min-w-0">
+                  <span className="text-[10.5px] font-medium text-[#c9d0d9]/70 leading-none">Get in touch</span>
+                  <span className="text-[12.5px] text-[#f5f6f8] font-semibold mt-1.5 leading-none truncate group-hover:underline decoration-white/30 underline-offset-2">sawantaditya0708@gmail.com</span>
                 </div>
               </div>
-              <ArrowUpRight className="w-4.5 h-4.5 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-            </a>
+              <span className="lg-inner w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-[#d5dce4]/80 group-hover:text-white group-hover:bg-white/[0.1] transition-all">
+                <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-[1px] group-hover:-translate-y-[1px] transition-transform" />
+              </span>
+            </button>
           </motion.aside>
 
         </div>
 
+        {/* Session-only Custom Folders & Text Files (reset on page refresh) */}
+        {customItems.map((item) => (
+          <CustomDesktopItem
+            key={item.id}
+            item={item}
+            isSelected={selectedCustomId === item.id}
+            isRenaming={renamingId === item.id}
+            iconSize={iconSize}
+            onSelect={() => setSelectedCustomId(item.id)}
+            onOpen={() => openCustomItem(item)}
+            onContextMenu={(e) => openCustomContextMenu(e, item)}
+            onRenameSubmit={(nextName) => {
+              const trimmed = nextName.trim() || item.name;
+              setCustomItems((prev) =>
+                prev.map((c) => (c.id === item.id ? { ...c, name: trimmed } : c))
+              );
+              setWindows((prev) => {
+                if (!prev.has(item.id)) return prev;
+                const copy = new Map(prev);
+                copy.set(item.id, { ...copy.get(item.id), title: trimmed });
+                return copy;
+              });
+              setRenamingId(null);
+            }}
+            onMoveEnd={(x, y) => {
+              setCustomItems((prev) => prev.map((c) => (c.id === item.id ? { ...c, x, y } : c)));
+            }}
+            onDropIntoFolder={handleDropIntoFolder}
+          />
+        ))}
+
         {/* Desktop Sticky Notes rendering (GSAP Draggable component) */}
-        {stickyNotes.map(note => (
+        {stickyNotes.map((note) => (
           <StickyNote
             key={note.id}
             note={note}
             onDelete={() => deleteStickyNote(note.id)}
+            onFocus={() => focusStickyNote(note.id)}
             onUpdateText={(val) => updateStickyNoteText(note.id, val)}
+            onUpdateTitle={(val) => updateStickyNoteTitle(note.id, val)}
+            onUpdateColor={(val) => updateStickyNoteColor(note.id, val)}
             onDragEnd={(x, y) => {
-              const updated = stickyNotes.map(n => n.id === note.id ? { ...n, x, y } : n);
+              const updated = stickyNotes.map((n) => (n.id === note.id ? { ...n, x, y } : n));
               saveStickyNotes(updated);
             }}
           />
         ))}
 
-        {/* Floating Draggable Greeting Sticky Note */}
-        <motion.div
-          ref={greetingNoteRef}
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.3, ease: 'easeOut', delay: 0.2 }}
-          className="absolute w-64 p-5 rounded-sm shadow-2xl z-30 cursor-move"
-          style={{
-            left: 'calc(50% - 380px)',
-            top: '160px',
-            backgroundColor: '#f6ea91',
-            color: '#18181b',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
-          }}
-        >
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-10 h-6 bg-black/10 rounded-sm shadow-sm backdrop-blur-sm transform rotate-1" />
-          <h2 className="font-sans text-[18px] font-bold mb-3" style={{ color: '#18181b' }}>I'm Aditya...</h2>
-          <p className="font-sans text-[12px] mb-5 leading-relaxed font-medium" style={{ color: '#27272a' }}>
-            Open folders. Explore the builder. A workspace dedicated to shipping scalable AI, Web, and Mobile systems.
-          </p>
-          <button
-            onClick={() => openWindow('contact')}
-            className="font-sans text-[11px] font-bold py-2 px-3 rounded transition-colors w-full flex items-center justify-center gap-2 cursor-pointer shadow-md"
-            style={{
-              backgroundColor: '#e2ce64',
-              color: '#18181b',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#d8c150'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#e2ce64'; }}
+        {/* Floating Draggable Greeting Card (Outer plain div avoids Framer/GSAP transform clash) */}
+        {showGreetingCard && (
+          <div
+            ref={greetingNoteRef}
+            className="fixed left-0 top-0 z-30 pointer-events-auto"
           >
-            <Mail className="w-3.5 h-3.5" />
-            Contact Me
-          </button>
-        </motion.div>
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.15 }}
+              className="lg-glass w-64 p-5 rounded-[24px] cursor-grab active:cursor-grabbing text-left"
+            >
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="font-sans text-[17px] font-semibold text-[#f5f6f8] tracking-tight">I&apos;m Aditya...</h2>
+                <button
+                  type="button"
+                  onClick={() => addStickyNote()}
+                  title="Add a new sticky note"
+                  className="lg-inner flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium text-[#e5e5ea] hover:bg-white/[0.12] cursor-pointer transition"
+                >
+                  <Plus className="w-3 h-3" /> Note
+                </button>
+              </div>
+              <p className="font-sans text-[12px] mb-5 leading-relaxed text-[#cfd5dd]/85 font-normal">
+                Software Development Engineer building full-stack, mobile, and on-device AI apps with Java, Python, React.js, and Flutter.
+              </p>
+              <button
+                type="button"
+                onClick={() => openWindow('contact')}
+                className="lg-btn-accent font-sans text-[11.5px] font-semibold py-2.5 px-3 rounded-full w-full flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                Contact Me
+              </button>
+            </motion.div>
+          </div>
+        )}
 
       </main>
 
@@ -1004,6 +1566,10 @@ export default function Desktop() {
           onMinimize={() => minimizeWindow(win.id)}
           onMaximize={() => maximizeWindow(win.id)}
           onFocus={() => focusWindow(win.id)}
+          onNavigate={(targetId) => openWindow(targetId)}
+          onSearch={() => setIsSearchOpen(true)}
+          onShare={handleShareLink}
+          onDownloadResume={downloadResumePDF}
         >
           {win.id === 'about' && (
             <AboutPage
@@ -1042,7 +1608,7 @@ export default function Desktop() {
             <OtherProjectsPage />
           )}
 
-          {['cityscan', 'dataviz', 'baatcheet', 'shivner'].includes(win.id) && (
+          {['cityscan', 'kalpak', 'edith', 'shivner'].includes(win.id) && (
             <ProjectCaseStudy
               id={win.id}
               onClose={() => closeWindow(win.id)}
@@ -1051,62 +1617,205 @@ export default function Desktop() {
 
           {win.id === 'terminal' && (
             <Terminal
+              desktopItems={customItems}
               onRunCommand={(type, val) => {
                 if (type === 'theme') {
-                  if (val !== 'light' && val !== 'dark') {
-                    setActiveTheme(val);
-                  }
-                } else if (type === 'project') {
+                  if (val !== 'light' && val !== 'dark') setActiveTheme(val);
+                } else if (type === 'project' || type === 'open') {
                   openWindow(val);
+                } else if (type === 'download') {
+                  downloadResumePDF();
+                } else if (type === 'note') {
+                  addStickyNote(undefined, undefined, val || '');
+                } else if (type === 'mkdir') {
+                  createCustomItem('folder', val);
+                } else if (type === 'touch') {
+                  createCustomItem('file', val.endsWith('.txt') ? val : `${val}.txt`);
+                } else if (type === 'copy') {
+                  copyToClipboard(val, `Copied: ${val}`);
+                } else if (type === 'refresh') {
+                  refreshDesktop();
                 } else if (type === 'restore') {
-                  setHiddenFolders([]);
+                  setHiddenIcons([]);
+                  setResetKey((k) => k + 1);
+                  showToastMsg('All desktop icons restored.');
                 }
               }}
               onClose={() => closeWindow('terminal')}
             />
           )}
 
-          {win.id === 'contact' && (
-            <div className="p-6 flex flex-col h-full bg-[#131315]/90 select-text">
-              {!contactSuccess ? (
-                <>
-                  <div className="mb-4">
-                    <h2 className="text-[16px] font-bold text-white">Send a Message</h2>
-                    <p className="text-[12px] text-zinc-400 mt-1">Feel free to reach out for collaborations or inquiries!</p>
-                  </div>
-                  <form onSubmit={handleContactSubmit} className="flex-1 flex flex-col gap-4 font-sans text-sm">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest">Name</label>
-                        <input name="name" type="text" required disabled={isSendingContact} placeholder="John Doe" className="bg-zinc-200/40 dark:bg-white/5 border border-zinc-300 dark:border-white/5 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500/50 font-semibold disabled:opacity-50" />
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest">Email</label>
-                        <input name="email" type="email" required disabled={isSendingContact} placeholder="john@example.com" className="bg-zinc-200/40 dark:bg-white/5 border border-zinc-300 dark:border-white/5 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500/50 font-semibold disabled:opacity-50" />
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest">Message</label>
-                      <textarea name="message" rows={4} required disabled={isSendingContact} placeholder="Hey Aditya, I'd love to chat about..." className="bg-zinc-200/40 dark:bg-white/5 border border-zinc-300 dark:border-white/5 rounded-lg px-3 py-2 text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500/50 resize-none font-semibold disabled:opacity-50" />
-                    </div>
-                    <button type="submit" disabled={isSendingContact} className="bg-indigo-500 text-white font-bold py-2.5 px-4 rounded-lg hover:bg-indigo-650 disabled:bg-indigo-500/60 disabled:cursor-not-allowed transition-colors w-full cursor-pointer mt-2 shadow select-none">
-                      {isSendingContact ? 'Sending...' : 'Send Message'}
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center text-center gap-3 py-10">
-                  <CheckCircle className="w-12 h-12 text-emerald-400 animate-bounce" />
-                  <h3 className="text-lg font-bold text-white">Message Sent!</h3>
-                  <p className="text-zinc-400 text-sm max-w-xs leading-relaxed">Thank you. Your message was received successfully. Aditya will get back to you shortly.</p>
-                  <button
-                    onClick={() => setContactSuccess(false)}
-                    className="mt-4 bg-zinc-200 dark:bg-white/5 border border-zinc-300 dark:border-white/10 text-zinc-700 dark:text-zinc-300 font-semibold px-4 py-2 rounded-lg hover:bg-zinc-350 dark:hover:bg-white/10 cursor-pointer"
-                  >
-                    Send another message
-                  </button>
+          {win.id.startsWith('custom-file-') && (() => {
+            const file = findStoredFileAnywhere(win.id);
+            return (
+              <TextEditorView
+                file={file}
+                onCopy={copyToClipboard}
+                onRename={(nextName) => {
+                  updateStoredFileAnywhere(win.id, (c) => ({ ...c, name: nextName }));
+                  setWindows((prev) => {
+                    if (!prev.has(win.id)) return prev;
+                    const copy = new Map(prev);
+                    copy.set(win.id, { ...copy.get(win.id), title: nextName || 'Untitled.txt' });
+                    return copy;
+                  });
+                }}
+                onUpdateContent={(nextContent) =>
+                  updateStoredFileAnywhere(win.id, (c) => ({ ...c, content: nextContent }))
+                }
+              />
+            );
+          })()}
+
+          {win.id.startsWith('custom-folder-') && (() => {
+            const folder = findStoredFileAnywhere(win.id);
+            return (
+              <CustomFolderView
+                folder={folder}
+                onRenameFolder={(nextName) => {
+                  updateStoredFileAnywhere(win.id, (c) => ({ ...c, name: nextName }));
+                  setWindows((prev) => {
+                    if (!prev.has(win.id)) return prev;
+                    const copy = new Map(prev);
+                    copy.set(win.id, { ...copy.get(win.id), title: nextName || 'Folder' });
+                    return copy;
+                  });
+                }}
+                onCreateChild={(kind, name) => {
+                  const child = {
+                    id: `custom-${kind}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+                    kind,
+                    name,
+                    content: '',
+                    children: [],
+                  };
+                  updateStoredFileAnywhere(win.id, (c) => ({
+                    ...c,
+                    children: [...(c.children || []), child],
+                  }));
+                }}
+                onOpenFile={(child) => {
+                  if (child.kind === 'builtin' && child.appId) {
+                    openWindow(DESKTOP_ICON_WINDOW_IDS[child.appId] ?? child.appId);
+                  } else {
+                    openWindow(child.id, child.name);
+                  }
+                }}
+                onMoveToDesktop={(child) => moveItemBackToDesktop(child, 'custom', win.id)}
+                onDeleteChild={(childId) => {
+                  updateStoredFileAnywhere(win.id, (c) => ({
+                    ...c,
+                    children: (c.children || []).filter((ch) => ch.id !== childId),
+                  }));
+                  closeWindow(childId);
+                }}
+              />
+            );
+          })()}
+
+          {/* Dropped items bar inside built-in project folders */}
+          {(() => {
+            const winToIcon = { cityscan: 'city', kalpak: 'kalpak', edith: 'edith', shivner: 'ngo', projects: 'other' };
+            const iconKey = winToIcon[win.id];
+            const dropped = iconKey ? builtinFolderItems[iconKey] || [] : [];
+            if (!iconKey || dropped.length === 0) return null;
+            return (
+              <div className="mx-6 mt-5 lg-card rounded-[18px] p-4 flex flex-col gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7db8ff] font-mono">
+                  Moved Into This Folder ({dropped.length})
                 </div>
-              )}
+                <div className="flex flex-wrap gap-2">
+                  {dropped.map((entry) => (
+                    <div key={entry.id} className="lg-inner rounded-full px-3 py-1.5 flex items-center gap-2 text-[12px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (entry.kind === 'builtin' && entry.appId) {
+                            openWindow(DESKTOP_ICON_WINDOW_IDS[entry.appId] ?? entry.appId);
+                          } else {
+                            openWindow(entry.id, entry.name);
+                          }
+                        }}
+                        className="text-[#f5f6f8] font-medium hover:text-[#7db8ff] cursor-pointer"
+                      >
+                        {entry.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveItemBackToDesktop(entry, 'builtin', iconKey)}
+                        className="text-[10.5px] text-[#a1a1aa] hover:text-white cursor-pointer"
+                        title="Move back to Desktop"
+                      >
+                        ↩ Desktop
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
+          {win.id === 'contact' && (
+            <div className="p-6 md:p-10 max-w-2xl mx-auto flex flex-col justify-center min-h-full select-text">
+              <div className="lg-card rounded-[26px] p-6 md:p-8 flex flex-col gap-5">
+                {!contactSuccess ? (
+                  <>
+                    <div className="flex items-center gap-3 text-left">
+                      <span className="lg-tile-peach w-9 h-9 rounded-[12px] flex items-center justify-center flex-shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <h2 className="text-[17px] font-semibold text-[#f5f6f8] leading-tight">Send a Message</h2>
+                        <p className="text-[12px] text-[#c9d0d9]/70 mt-0.5">Feel free to reach out for collaborations or inquiries.</p>
+                      </div>
+                    </div>
+                    <div className="lg-inner rounded-[14px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Mail className="w-3.5 h-3.5 text-[#7db8ff] flex-shrink-0" />
+                        <span className="text-[#e5e5ea] truncate">sawantaditya0708@gmail.com</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard('sawantaditya0708@gmail.com', 'Email copied to clipboard!')}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7db8ff] hover:text-white cursor-pointer flex-shrink-0"
+                      >
+                        <Copy className="w-3 h-3" /> Copy
+                      </button>
+                    </div>
+                    <form onSubmit={handleContactSubmit} className="flex flex-col gap-4 font-sans text-sm text-left">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[10.5px] font-medium text-[#c9d0d9]/70 uppercase tracking-[0.08em]">Name</label>
+                          <input name="name" type="text" required disabled={isSendingContact} placeholder="John Doe" className="lg-input rounded-[14px] px-3.5 py-2.5 text-[13px] font-medium disabled:opacity-50" />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-[10.5px] font-medium text-[#c9d0d9]/70 uppercase tracking-[0.08em]">Email</label>
+                          <input name="email" type="email" required disabled={isSendingContact} placeholder="john@example.com" className="lg-input rounded-[14px] px-3.5 py-2.5 text-[13px] font-medium disabled:opacity-50" />
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-[10.5px] font-medium text-[#c9d0d9]/70 uppercase tracking-[0.08em]">Message</label>
+                        <textarea name="message" rows={4} required disabled={isSendingContact} placeholder="Hey Aditya, I'd love to chat about..." className="lg-input rounded-[14px] px-3.5 py-2.5 text-[13px] resize-none font-medium disabled:opacity-50" />
+                      </div>
+                      <button type="submit" disabled={isSendingContact} className="lg-btn-accent font-semibold text-[13px] py-3 px-4 rounded-full disabled:opacity-50 disabled:cursor-not-allowed w-full cursor-pointer mt-1 select-none">
+                        {isSendingContact ? 'Sending...' : 'Send Message'}
+                      </button>
+                    </form>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-center gap-3 py-10">
+                    <CheckCircle className="w-11 h-11 text-[#c6eedf]" />
+                    <h3 className="text-lg font-semibold text-[#f5f6f8]">Message Sent</h3>
+                    <p className="text-[#c9d0d9]/75 text-sm max-w-xs leading-relaxed">Thank you. Your message was received successfully. Aditya will get back to you shortly.</p>
+                    <button
+                      onClick={() => setContactSuccess(false)}
+                      className="lg-inner mt-3 text-[#e6eaf0] font-medium text-[12px] px-5 py-2 rounded-full hover:bg-white/[0.1] cursor-pointer transition"
+                    >
+                      Send another message
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -1134,9 +1843,19 @@ export default function Desktop() {
         onLaunch={handleLaunchItem}
       />
 
+      {/* Custom OS Right-Click Context Menu */}
+      <DesktopContextMenu menu={contextMenu} onClose={() => setContextMenu(null)} />
+
+      {/* File / App Properties Modal */}
+      <PropertiesModal
+        item={propertiesItem}
+        onClose={() => setPropertiesItem(null)}
+        onCopy={copyToClipboard}
+      />
+
       {/* Global Toast Alerts */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 bg-zinc-900 border border-white/15 px-4 py-2 rounded-xl text-xs font-semibold text-white shadow-2xl z-[9999999] animate-bounce">
+        <div className="lg-glass fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs font-medium text-[#f5f6f8] z-[9999999]">
           {toast}
         </div>
       )}

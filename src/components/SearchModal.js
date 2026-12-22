@@ -18,15 +18,15 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
     { id: 'achievements', title: 'Achievements.app', path: 'Applications / Key Milestones', type: 'app', icon: Trophy },
     { id: 'playground', title: 'Playground.app', path: 'Applications / Developer Playground', type: 'app', icon: Play },
     { id: 'resume', title: 'Resume.pdf', path: 'Applications / Professional CV', type: 'app', icon: FileText },
-    { id: 'projects', title: 'Other Projects', path: 'Applications / Projects Explorer', type: 'folder', icon: Folder },
+    { id: 'projects', title: 'Other Projects', path: 'Applications / Voice Guard, Fitness App & More', type: 'folder', icon: Folder },
     { id: 'terminal', title: 'Terminal.app', path: 'Applications / System Shell', type: 'app', icon: Terminal },
     { id: 'contact', title: 'Contact.mail', path: 'Applications / Contact Form', type: 'file', icon: Mail },
     
     // Sub-projects
-    { id: 'cityscan', title: 'CityScan.app (Smart City Monitor)', path: 'Projects / CityScan', type: 'project', icon: Folder },
-    { id: 'dataviz', title: 'DataViz.3D (Interactive WebGL)', path: 'Projects / DataViz', type: 'project', icon: Folder },
-    { id: 'baatcheet', title: 'BaatCheet.chat (Real-time Messaging)', path: 'Projects / BaatCheet', type: 'project', icon: Folder },
-    { id: 'shivner', title: 'Shivner NGO (Logistics routing)', path: 'Projects / Shivner NGO', type: 'project', icon: Folder },
+    { id: 'cityscan', title: 'CityScan.app (AI Road Defect Detection)', path: 'Projects / CityScan', type: 'project', icon: Folder },
+    { id: 'kalpak', title: 'Kalpak Insulation (Client Website)', path: 'Projects / Kalpak Insulation', type: 'project', icon: Folder },
+    { id: 'edith', title: 'E.D.I.T.H (Local AI Desktop Assistant)', path: 'Projects / E.D.I.T.H', type: 'project', icon: Folder },
+    { id: 'shivner', title: 'Shivner NGO (Website & Mobile App)', path: 'Projects / Shivner NGO', type: 'project', icon: Folder },
 
     // Exact Spotlight Search Commands (User requested)
     { id: 'about', title: 'open about', path: 'Spotlight Commands / Launch About.app', type: 'command', icon: Play },
@@ -35,8 +35,8 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
     { id: 'skills', title: 'open skills', path: 'Spotlight Commands / Launch Skills.app', type: 'command', icon: Play },
     { id: 'achievements', title: 'open achievements', path: 'Spotlight Commands / Launch Achievements.app', type: 'command', icon: Play },
     { id: 'cityscan', title: 'open cityscan', path: 'Spotlight Commands / Launch CityScan.app', type: 'command', icon: Play },
-    { id: 'dataviz', title: 'open dataviz', path: 'Spotlight Commands / Launch DataViz.app', type: 'command', icon: Play },
-    { id: 'baatcheet', title: 'open baatcheet', path: 'Spotlight Commands / Launch BaatCheet.chat', type: 'command', icon: Play },
+    { id: 'kalpak', title: 'open kalpak', path: 'Spotlight Commands / Launch Kalpak Insulation', type: 'command', icon: Play },
+    { id: 'edith', title: 'open edith', path: 'Spotlight Commands / Launch E.D.I.T.H', type: 'command', icon: Play },
     { id: 'shivner', title: 'open shivner', path: 'Spotlight Commands / Launch Shivner NGO', type: 'command', icon: Play },
     { id: 'playground', title: 'open playground', path: 'Spotlight Commands / Launch Playground.app', type: 'command', icon: Play },
     { id: 'resume', title: 'open resume', path: 'Spotlight Commands / Launch Resume.pdf', type: 'command', icon: Play },
@@ -91,16 +91,18 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
 
   return (
     <div 
-      className="fixed inset-0 bg-black/40 backdrop-blur-md z-[999999] flex items-start justify-center pt-[15vh] overflow-hidden"
+      className="fixed inset-0 bg-black/50 backdrop-blur-md z-[999999] flex items-start justify-center pt-[15vh] overflow-hidden"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-[560px] mx-4 rounded-2xl glassmorphism shadow-2xl overflow-hidden flex flex-col"
+        className="lg-glass lg-bloom-dual lg-modal w-full max-w-[560px] mx-4 rounded-[28px] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search header input */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/5 select-text">
-          <Search className="w-5 h-5 text-zinc-400" />
+        <div className="relative z-10 flex items-center gap-3 px-5 py-4 border-b border-white/[0.08] select-text">
+          <span className="lg-tile-blue w-7 h-7 rounded-[9px] flex items-center justify-center flex-shrink-0">
+            <Search className="w-3.5 h-3.5" />
+          </span>
           <input
             ref={inputRef}
             type="text"
@@ -111,10 +113,10 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
             }}
             onKeyDown={handleKeyDown}
             placeholder="Search projects, skills, commands..."
-            className="flex-1 bg-transparent border-none outline-none text-[15px] text-white placeholder:text-zinc-400 focus:ring-0 p-0"
+            className="flex-1 bg-transparent border-none outline-none text-[15px] font-medium text-[#f5f6f8] placeholder:text-[#c9d0d9]/45 focus:ring-0 p-0"
             autoComplete="off"
           />
-          <span className="text-[10px] font-semibold text-zinc-400 bg-white/5 border border-white/5 px-2 py-0.5 rounded">
+          <span className="lg-inner text-[10px] font-medium text-[#cfd5dd]/75 px-2.5 py-0.5 rounded-full">
             ESC
           </span>
         </div>
@@ -122,11 +124,11 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
         {/* Results layout */}
         <div 
           ref={resultsContainerRef}
-          className="max-h-[320px] overflow-y-auto p-2 flex flex-col gap-0.5"
+          className="relative z-10 max-h-[320px] overflow-y-auto p-2.5 flex flex-col gap-1"
         >
           {filteredResults.length === 0 ? (
-            <div className="py-8 text-center text-zinc-400 text-[13px] flex flex-col items-center gap-2">
-              <ShieldAlert className="w-8 h-8 text-white/10" />
+            <div className="py-10 text-center text-[#c9d0d9]/60 text-[13px] flex flex-col items-center gap-2">
+              <ShieldAlert className="w-7 h-7 text-white/20" />
               No results found matching your query.
             </div>
           ) : (
@@ -136,21 +138,25 @@ export default function SearchModal({ isOpen, onClose, onLaunch }) {
               
               return (
                 <div
-                  key={item.id}
+                  key={`${item.type}-${item.id}-${item.title}`}
                   onClick={() => selectItem(item)}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-colors duration-150 ${
-                    isSelected ? 'bg-indigo-500/20 border border-indigo-500/30 text-white' : 'border border-transparent text-zinc-300'
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-[16px] cursor-pointer transition-all duration-150 border ${
+                    isSelected
+                      ? 'bg-white/[0.08] border-white/[0.1] text-[#f5f6f8]'
+                      : 'border-transparent text-[#dce2ea]/80 hover:bg-white/[0.04]'
                   }`}
                 >
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 ${
-                    isSelected ? 'bg-indigo-500/35 text-indigo-300' : 'bg-white/5 text-zinc-400'
+                  <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center transition-colors duration-150 ${
+                    isSelected
+                      ? 'lg-tile-blue'
+                      : 'lg-inner text-[#c9d0d9]/75'
                   }`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col flex-1">
-                    <span className="text-[13px] font-semibold">{item.title}</span>
-                    <span className="text-[11px] text-zinc-400 mt-0.5">{item.path}</span>
+                    <span className="text-[13px] font-medium">{item.title}</span>
+                    <span className="text-[11px] text-[#c9d0d9]/55 mt-0.5">{item.path}</span>
                   </div>
                 </div>
               );

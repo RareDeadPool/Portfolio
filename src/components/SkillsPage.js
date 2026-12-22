@@ -1,9 +1,28 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Monitor, Phone, Cpu, Database, Brain, Settings, ChevronRight,
-  Code, Palette, Braces, Atom, Wind, Zap, Smartphone, Server, Network, Flame, Eye, GitFork, Lightbulb, GitBranch, Globe
+import {
+  Code,
+  Layers,
+  Database,
+  Brain,
+  Cpu,
+  Settings,
+  ChevronRight,
+  Braces,
+  Terminal,
+  Atom,
+  Server,
+  Network,
+  Smartphone,
+  Wind,
+  Flame,
+  Eye,
+  GitFork,
+  GitBranch,
+  Timer,
+  Boxes,
+  HardDrive,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -13,89 +32,188 @@ export default function SkillsPage() {
 
   const categories = [
     {
-      title: 'Frontend Development',
-      icon: Monitor,
-      color: 'indigo',
-      accentColor: 'text-indigo-600 dark:text-indigo-400',
-      bgColor: 'bg-indigo-500/10 dark:bg-indigo-500/15',
-      borderColor: 'border-indigo-500/20 dark:border-indigo-500/30',
-      barColor: 'bg-indigo-500 dark:bg-indigo-400',
+      title: 'Programming Languages',
+      icon: Code,
       skills: [
-        { name: 'HTML5', icon: Code, iconColor: 'text-[#E34F26]', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, Shivner NGO, DataViz, Helix AI', desc: 'Semantic HTML markup structure, accessibility standards (ARIA), SEO optimizations, and structured DOM hierarchies.' },
-        { name: 'CSS3 / PostCSS', icon: Palette, iconColor: 'text-[#1572B6]', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, Shivner NGO, DataViz, Helix AI', desc: 'Advanced responsive layouts (Grid/Flexbox), custom animations, media queries, variables, and modern Tailwind extensions.' },
-        { name: 'JavaScript (ES6+)', icon: Braces, iconColor: 'text-[#F7DF1E]', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, Shivner NGO, DataViz, Helix AI', desc: 'Asynchronous event loops, promise handling, OOP/functional patterns, dynamic DOM scripting, and core JS engines execution.' },
-        { name: 'React.js', icon: Atom, iconColor: 'text-[#61DAFB]', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, Shivner NGO, DataViz, Helix AI', desc: 'State management, custom hooks development, virtual DOM rendering performance, Context API, and stateful layouts.' },
-        { name: 'Tailwind CSS', icon: Wind, iconColor: 'text-[#38BDF8]', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, Shivner NGO, DataViz, Helix AI', desc: 'Rapid prototyping, customized configurations, utility-first design consistency, and dark mode toggling support.' },
-        { name: 'Next.js', icon: Zap, iconColor: 'text-zinc-900 dark:text-white', confidence: 'Strong', experience: '1+ years', usedIn: 'Portfolio, Baatcheet, Helix AI', desc: 'Server-side rendering (SSR), static site generation (SSG), dynamic routing optimization, custom APIs, and component hydration.' }
-      ]
+        {
+          name: 'Java',
+          icon: Braces,
+          iconColor: 'text-[#f89820]',
+          usedIn: 'DSA, Object-Oriented Programming, Coursework',
+          desc: 'Core language for object-oriented design, data structures, algorithms, and software engineering fundamentals.',
+        },
+        {
+          name: 'Python',
+          icon: Terminal,
+          iconColor: 'text-[#4b8bbe]',
+          usedIn: 'E.D.I.T.H, AI/ML workflows',
+          desc: 'Used for architecting local voice-driven AI automation, ONNX neural network inference, Whisper speech recognition, and OCR pipelines.',
+        },
+      ],
     },
     {
-      title: 'Mobile Applications',
-      icon: Phone,
-      color: 'amber',
-      accentColor: 'text-amber-600 dark:text-amber-400',
-      bgColor: 'bg-amber-500/10 dark:bg-amber-500/15',
-      borderColor: 'border-amber-500/20 dark:border-amber-500/30',
-      barColor: 'bg-amber-500 dark:bg-amber-400',
+      title: 'Frameworks & Libraries',
+      icon: Layers,
       skills: [
-        { name: 'Flutter', icon: Smartphone, iconColor: 'text-[#02569B]', confidence: 'Strong', experience: '2+ years', usedIn: 'CityScan, Shivner NGO', desc: 'Cross-platform app development in Dart, state management (Provider/Bloc), custom widget layouts, and native platform integrations.' },
-        { name: 'React Native', icon: Atom, iconColor: 'text-[#61DAFB]', confidence: 'Moderate', experience: '1+ year', usedIn: 'Shivner NGO, Personal Sandbox', desc: 'Mobile application design using React, flex layouts, cross-platform modules, and standard mobile components.' }
-      ]
+        {
+          name: 'React.js',
+          icon: Atom,
+          iconColor: 'text-[#61DAFB]',
+          usedIn: 'Kalpak Insulation, Shivner NGO, Portfolio OS',
+          desc: 'Component-driven UI development, client-side routing, state management, and responsive frontend engineering.',
+        },
+        {
+          name: 'Node.js',
+          icon: Server,
+          iconColor: 'text-[#68a063]',
+          usedIn: 'Shivner NGO, Full-Stack Web Projects',
+          desc: 'JavaScript runtime used to power REST APIs, backend workflows, and full-stack application integrations.',
+        },
+        {
+          name: 'Express.js',
+          icon: Network,
+          iconColor: 'text-[#d1d1d6]',
+          usedIn: 'Shivner NGO',
+          desc: 'Lightweight HTTP routing and middleware framework for structuring Node.js REST API endpoints.',
+        },
+        {
+          name: 'Flutter',
+          icon: Smartphone,
+          iconColor: 'text-[#54C5F8]',
+          usedIn: 'CityScan, Voice Guard, Fitness App',
+          desc: 'Cross-platform mobile development paired with Firebase Realtime Database and on-device TensorFlow Lite models.',
+        },
+        {
+          name: 'React Native',
+          icon: Atom,
+          iconColor: 'text-[#61DAFB]',
+          usedIn: 'Shivner NGO',
+          desc: 'Companion mobile app development using shared React concepts for non-profit engagement tools.',
+        },
+        {
+          name: 'Tailwind CSS',
+          icon: Wind,
+          iconColor: 'text-[#38BDF8]',
+          usedIn: 'Kalpak Insulation, Portfolio OS',
+          desc: 'Utility-first styling for building clean, responsive, dark and light UI systems consistently.',
+        },
+      ],
     },
     {
-      title: 'Backend & Databases',
+      title: 'Databases',
       icon: Database,
-      color: 'teal',
-      accentColor: 'text-teal-650 dark:text-teal-400',
-      bgColor: 'bg-teal-500/10 dark:bg-teal-500/15',
-      borderColor: 'border-teal-500/20 dark:border-teal-500/30',
-      barColor: 'bg-teal-500 dark:bg-teal-400',
       skills: [
-        { name: 'Node.js', icon: Server, iconColor: 'text-[#339933]', confidence: 'Strong', experience: '2+ years', usedIn: 'Baatcheet, Shivner NGO, Helix AI', desc: 'Asynchronous backend routing, event emitters, file systems stream processing, REST API structuring, and package integrations.' },
-        { name: 'Express.js', icon: Network, iconColor: 'text-zinc-650 dark:text-zinc-350', confidence: 'Strong', experience: '2+ years', usedIn: 'Baatcheet, Shivner NGO, Helix AI', desc: 'Router setups, custom middleware execution, error handling pathways, CORS configuration, and RESTful service development.' },
-        { name: 'MongoDB', icon: Database, iconColor: 'text-[#47A248]', confidence: 'Strong', experience: '2+ years', usedIn: 'Baatcheet, Shivner NGO, Helix AI', desc: 'Document schema design, aggregation pipeline execution, indexing optimization, and custom mongoose schemas.' },
-        { name: 'Firebase', icon: Flame, iconColor: 'text-[#FFCA28]', confidence: 'Strong', experience: '2+ years', usedIn: 'CityScan, Fitness App, Sandbox', desc: 'Realtime database synchronization, cloud storage integrations, secure custom authentications, and hosting configurations.' }
-      ]
+        {
+          name: 'MongoDB',
+          icon: Database,
+          iconColor: 'text-[#47A248]',
+          usedIn: 'Shivner NGO',
+          desc: 'Document-oriented database used with Node.js and Express.js for storing events, donor records, and application data.',
+        },
+        {
+          name: 'Firebase',
+          icon: Flame,
+          iconColor: 'text-[#FFCA28]',
+          usedIn: 'Kalpak Insulation, Fitness App (Jinshaashan Info LLP)',
+          desc: 'Authentication, Firestore security rules, Cloud Functions, email verification, and Firebase Realtime Database.',
+        },
+      ],
     },
     {
-      title: 'AI / Machine Learning',
+      title: 'AI / ML Technologies',
       icon: Brain,
-      color: 'rose',
-      accentColor: 'text-rose-650 dark:text-rose-400',
-      bgColor: 'bg-rose-500/10 dark:bg-rose-500/15',
-      borderColor: 'border-rose-500/20 dark:border-rose-500/30',
-      barColor: 'bg-rose-500 dark:bg-rose-400',
       skills: [
-        { name: 'YOLOv8', icon: Eye, iconColor: 'text-[#0052FF]', confidence: 'Strong', experience: '1+ years', usedIn: 'CityScan, Edge AI Pipeline', desc: 'Real-time object detection models training, dataset annotations, model compression, and inference optimization.' },
-        { name: 'TFLite', icon: Cpu, iconColor: 'text-[#FF6F00]', confidence: 'Strong', experience: '1+ years', usedIn: 'CityScan, Edge AI Pipeline', desc: 'TensorFlow model conversions, quantized weights mapping, and edge-device deep learning deployments.' }
-      ]
+        {
+          name: 'Artificial Neural Networks',
+          icon: Brain,
+          iconColor: 'text-[#a78bfa]',
+          usedIn: 'Voice Guard',
+          desc: 'Built a custom ANN using 36 acoustic features to detect AI-generated and voice-cloned speech.',
+        },
+        {
+          name: 'YOLOv8',
+          icon: Eye,
+          iconColor: 'text-[#2dd4bf]',
+          usedIn: 'CityScan',
+          desc: 'Real-time object detection for potholes, cracks, and pipeline defects on mobile devices.',
+        },
+        {
+          name: 'TensorFlow Lite',
+          icon: Cpu,
+          iconColor: 'text-[#FF6F00]',
+          usedIn: 'CityScan, Voice Guard',
+          desc: 'On-device model integration in Flutter for privacy-focused, offline edge AI inference.',
+        },
+      ],
     },
     {
-      title: 'Core Fundamentals',
+      title: 'CS Fundamentals',
       icon: Cpu,
-      color: 'cyan',
-      accentColor: 'text-cyan-650 dark:text-cyan-400',
-      bgColor: 'bg-cyan-500/10 dark:bg-cyan-500/15',
-      borderColor: 'border-cyan-500/20 dark:border-cyan-500/30',
-      barColor: 'bg-cyan-500 dark:bg-cyan-400',
       skills: [
-        { name: 'Data Structures (DSA)', icon: GitFork, iconColor: 'text-purple-550 dark:text-purple-400', confidence: 'Strong', experience: '3+ years', usedIn: 'Dijkstra Solver, Graph Pathfinders', desc: 'Deep knowledge of core structures (hash maps, trees, graphs) and complexity analysis (Time & Space complexities).' },
-        { name: 'Problem Solving', icon: Lightbulb, iconColor: 'text-yellow-555 dark:text-yellow-450', confidence: 'Strong', experience: '3+ years', usedIn: 'Internal Hackathons, Industrial Hackathons', desc: 'Algorithmic efficiency adjustments, sorting/searching algorithms, dynamic programming, and competitive code compilation.' }
-      ]
+        {
+          name: 'Data Structures & Algorithms',
+          icon: GitFork,
+          iconColor: 'text-[#b9d4ec]',
+          usedIn: 'Problem Solving & Core Coursework',
+          desc: 'Core structures (arrays, lists, trees, graphs, hash maps) and algorithmic problem-solving patterns.',
+        },
+        {
+          name: 'Operating Systems',
+          icon: HardDrive,
+          iconColor: 'text-[#c9d0d9]',
+          usedIn: 'B.Tech & Diploma Coursework',
+          desc: 'Processes, threads, scheduling, memory management, synchronization, and file systems.',
+        },
+        {
+          name: 'Object-Oriented Programming',
+          icon: Boxes,
+          iconColor: 'text-[#f3a988]',
+          usedIn: 'Java, Python, Software Design',
+          desc: 'Encapsulation, inheritance, polymorphism, abstraction, and maintainable class design.',
+        },
+        {
+          name: 'DBMS',
+          icon: Database,
+          iconColor: 'text-[#7db8ff]',
+          usedIn: 'B.Tech & Diploma Coursework, App Backends',
+          desc: 'Relational modeling, normalization, transactions, indexing, and database design principles.',
+        },
+        {
+          name: 'Computer Networks',
+          icon: Network,
+          iconColor: 'text-[#54C5F8]',
+          usedIn: 'Web APIs, Diploma & B.Tech Coursework',
+          desc: 'HTTP/HTTPS, TCP/IP, DNS, OSI layers, and client-server communication fundamentals.',
+        },
+        {
+          name: 'Time & Space Complexity',
+          icon: Timer,
+          iconColor: 'text-[#f6c0a6]',
+          usedIn: 'Algorithms & Performance Analysis',
+          desc: 'Asymptotic analysis (Big-O) for evaluating and optimizing algorithm runtime and memory usage.',
+        },
+      ],
     },
     {
       title: 'Developer Tools',
       icon: Settings,
-      color: 'emerald',
-      accentColor: 'text-emerald-650 dark:text-emerald-400',
-      bgColor: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-      borderColor: 'border-emerald-500/20 dark:border-emerald-500/30',
-      barColor: 'bg-emerald-500 dark:bg-emerald-400',
       skills: [
-        { name: 'Git & GitHub', icon: GitBranch, iconColor: 'text-[#F05032]', confidence: 'Strong', experience: '3+ years', usedIn: 'All Projects, Team Collaboration', desc: 'Branch management strategies, merge conflict resolutions, rebase workflows, and remote repository hosting hooks.' },
-        { name: 'Vercel Deployments', icon: Globe, iconColor: 'text-zinc-900 dark:text-white', confidence: 'Strong', experience: '2+ years', usedIn: 'Portfolio, CityScan, Baatcheet', desc: 'Automated CD pipelines, serverless function routing, preview deployments, and custom domain integrations.' }
-      ]
-    }
+        {
+          name: 'Git',
+          icon: GitBranch,
+          iconColor: 'text-[#F05032]',
+          usedIn: 'All Projects',
+          desc: 'Version control, branching strategies, commit workflows, and collaborative source management.',
+        },
+        {
+          name: 'GitHub',
+          icon: GitFork,
+          iconColor: 'text-[#f5f6f8]',
+          usedIn: 'All Open & Client Repositories',
+          desc: 'Repository hosting, pull requests, code reviews, and project collaboration at github.com/RareDeadPool.',
+        },
+      ],
+    },
   ];
 
   const handleCategoryClick = (idx) => {
@@ -108,59 +226,59 @@ export default function SkillsPage() {
   const ActiveSkillIcon = activeSkill.icon;
 
   return (
-    <div className="p-4 md:p-6 max-w-5xl mx-auto flex flex-col gap-4 font-sans select-text text-zinc-750 dark:text-zinc-300 h-full">
+    <div className="p-6 md:p-8 max-w-5xl mx-auto flex flex-col gap-5 font-sans select-text text-[#d5dbe3] h-full">
       <div className="flex flex-col gap-1 select-none">
-        <h1 className="text-xl md:text-2xl font-extrabold text-zinc-950 dark:text-white tracking-tight text-left">Technical Toolkit</h1>
-        <p className="text-[12px] md:text-[13px] text-zinc-500 dark:text-zinc-400 text-left">Browse software credentials, languages, and frameworks.</p>
+        <h1 className="text-xl md:text-2xl font-semibold text-[#f5f6f8] tracking-tight text-left">Technical Skills</h1>
+        <p className="text-[12.5px] text-[#c9d0d9]/75 text-left">Languages, frameworks, databases, AI/ML technologies, CS fundamentals, and tools.</p>
       </div>
 
-      {/* Desktop macOS Finder Layout (Side-by-side Columns) */}
-      <div className="hidden md:flex flex-row gap-5 items-stretch min-h-0 h-[420px]">
-        {/* Column 1: Categories Sidebar */}
-        <div className="w-52 flex-shrink-0 flex flex-col gap-1 pr-4 border-r border-zinc-200 dark:border-white/10 select-none overflow-y-auto scrollbar-none">
+      {/* Desktop macOS Column Layout */}
+      <div className="hidden md:flex flex-row gap-5 items-stretch min-h-0 h-[440px]">
+        {/* Column 1: Categories */}
+        <div className="w-52 flex-shrink-0 flex flex-col gap-1.5 pr-4 border-r border-white/[0.08] select-none overflow-y-auto scrollbar-none">
           {categories.map((cat, i) => {
             const CatIcon = cat.icon;
             const isSelected = i === activeCatIndex;
             return (
               <button
-                key={i}
+                key={cat.title}
                 onClick={() => handleCategoryClick(i)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer text-left border outline-none ${
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[14px] transition-all duration-200 cursor-pointer text-left border outline-none ${
                   isSelected
-                    ? 'bg-zinc-200/50 dark:bg-white/[0.06] border-zinc-300 dark:border-white/10 text-zinc-950 dark:text-white font-semibold shadow-sm'
-                    : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:bg-zinc-150/60 dark:hover:bg-white/5 font-medium'
+                    ? 'lg-inner text-[#f5f6f8] font-semibold'
+                    : 'border-transparent text-[#c9d0d9]/70 hover:bg-white/[0.04] font-medium'
                 }`}
               >
-                <CatIcon className={`w-4.5 h-4.5 transition-colors duration-200 flex-shrink-0 ${isSelected ? cat.accentColor : 'text-zinc-400'}`} />
-                <span className={`text-[12px] truncate font-bold ${isSelected ? 'text-zinc-900 dark:text-zinc-200' : 'text-zinc-600 dark:text-zinc-400'}`}>{cat.title}</span>
+                <CatIcon className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-[#7db8ff]' : 'text-[#9aa3af]'}`} />
+                <span className={`text-[12px] truncate ${isSelected ? 'text-[#f5f6f8]' : 'text-[#c9d0d9]/80'}`}>{cat.title}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Column 2: Skills inside Active Category */}
-        <div className="w-56 flex-shrink-0 flex flex-col gap-1 pr-4 border-r border-zinc-200 dark:border-white/10 select-none overflow-y-auto scrollbar-none">
+        {/* Column 2: Skills in Category */}
+        <div className="w-56 flex-shrink-0 flex flex-col gap-1.5 pr-4 border-r border-white/[0.08] select-none overflow-y-auto scrollbar-none">
           {activeCategory.skills.map((skill, i) => {
             const SkillIcon = skill.icon;
             const isSelected = i === activeSkillIndex;
             return (
               <button
-                key={i}
+                key={skill.name}
                 onClick={() => setActiveSkillIndex(i)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer text-left border outline-none ${
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[14px] transition-all duration-200 cursor-pointer text-left border outline-none ${
                   isSelected
-                    ? 'bg-zinc-200/50 dark:bg-white/[0.06] border-zinc-300 dark:border-white/10 text-zinc-950 dark:text-white font-semibold shadow-sm'
-                    : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:bg-zinc-150/60 dark:hover:bg-white/5 font-medium'
+                    ? 'lg-inner text-[#f5f6f8] font-semibold'
+                    : 'border-transparent text-[#c9d0d9]/70 hover:bg-white/[0.04] font-medium'
                 }`}
               >
-                <SkillIcon className={`w-4 h-4 transition-transform duration-200 flex-shrink-0 group-hover:scale-110 ${skill.iconColor}`} />
-                <span className={`text-[12px] truncate font-bold ${isSelected ? 'text-zinc-950 dark:text-white font-extrabold' : 'text-zinc-600 dark:text-zinc-400'}`}>{skill.name}</span>
+                <SkillIcon className={`w-4 h-4 flex-shrink-0 ${skill.iconColor}`} />
+                <span className={`text-[12px] truncate ${isSelected ? 'text-[#f5f6f8]' : 'text-[#c9d0d9]/80'}`}>{skill.name}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Column 3: Skill Detail Preview Card */}
+        {/* Column 3: Skill Details */}
         <div className="flex-1 min-w-0 relative">
           <AnimatePresence mode="wait">
             <motion.div
@@ -169,46 +287,37 @@ export default function SkillsPage() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="h-full bg-zinc-100/40 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 rounded-xl p-5 flex flex-col justify-between shadow-md hover:shadow-[0_8px_16px_-8px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_8px_16px_-8px_rgba(0,0,0,0.3)] transition-all duration-300 text-left"
+              className="lg-card h-full rounded-[24px] p-6 flex flex-col justify-between text-left"
             >
               <div className="flex flex-col gap-4">
-                {/* File path breadcrumbs */}
-                <div className="text-[9.5px] font-mono text-zinc-500 dark:text-zinc-400 tracking-wide uppercase select-none pb-2 border-b border-zinc-200/40 dark:border-white/5">
-                  Toolkit &gt; {activeCategory.title.split(' ')[0]} &gt; {activeSkill.name}
+                <div className="text-[10px] font-mono text-[#c9d0d9]/55 tracking-wide uppercase select-none pb-2 border-b border-white/[0.08]">
+                  Skills &gt; {activeCategory.title} &gt; {activeSkill.name}
                 </div>
 
-                {/* Big Preview Icon and Title */}
-                <div className="flex flex-col items-center justify-center py-4 select-none bg-zinc-100/30 dark:bg-white/[0.01] rounded-xl border border-zinc-200/50 dark:border-white/5 gap-2">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center border shadow-sm ${activeCategory.bgColor} ${activeCategory.borderColor}`}>
-                    <ActiveSkillIcon className="w-6 h-6" />
+                <div className="lg-inner flex flex-col items-center justify-center py-6 select-none rounded-[18px] gap-2.5">
+                  <div className="lg-tile-blue w-12 h-12 rounded-[14px] flex items-center justify-center">
+                    <ActiveSkillIcon className={`w-6 h-6 ${activeSkill.iconColor}`} />
                   </div>
-                  <h2 className="text-[14px] font-extrabold text-zinc-950 dark:text-white leading-tight">
+                  <h2 className="text-[15.5px] font-semibold text-[#f5f6f8] leading-tight text-center px-3">
                     {activeSkill.name}
                   </h2>
                 </div>
 
-                {/* Skill Details Metadata Grid */}
-                <div className="flex flex-col gap-2.5 bg-zinc-200/40 dark:bg-black/15 border border-zinc-200 dark:border-white/5 rounded-xl p-3.5 select-none text-[12px]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9.5px]">Experience</span>
-                    <span className="font-bold text-zinc-800 dark:text-zinc-200">{activeSkill.experience}</span>
+                <div className="lg-inner flex flex-col gap-2.5 rounded-[16px] p-4 select-none text-[12px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#c9d0d9]/60 font-medium uppercase tracking-wider text-[10px]">Category</span>
+                    <span className="font-semibold text-[#7db8ff] text-right">{activeCategory.title}</span>
                   </div>
-                  <div className="h-[1px] bg-zinc-200 dark:bg-white/5" />
-                  <div className="flex items-center justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9.5px]">Confidence</span>
-                    <span className={`font-bold ${activeCategory.accentColor}`}>{activeSkill.confidence}</span>
-                  </div>
-                  <div className="h-[1px] bg-zinc-200 dark:bg-white/5" />
+                  <div className="h-[1px] bg-white/[0.07]" />
                   <div className="flex flex-col gap-0.5 items-start text-left">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9.5px]">Used in</span>
-                    <span className="font-semibold text-zinc-750 dark:text-zinc-300 leading-relaxed mt-0.5">{activeSkill.usedIn}</span>
+                    <span className="text-[#c9d0d9]/60 font-medium uppercase tracking-wider text-[10px]">Applied In</span>
+                    <span className="font-normal text-[#e4e8ee] leading-relaxed mt-0.5">{activeSkill.usedIn}</span>
                   </div>
                 </div>
 
-                {/* Description usecase */}
                 <div className="flex flex-col gap-1.5 text-left">
-                  <span className="text-[9.5px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest font-mono select-none">Application & Details</span>
-                  <p className="text-[12px] text-zinc-600 dark:text-zinc-300 leading-relaxed font-medium">
+                  <span className="text-[10px] font-semibold text-[#c9d0d9]/60 uppercase tracking-[0.12em] select-none">Overview</span>
+                  <p className="text-[12.5px] text-[#c9d0d9]/80 leading-relaxed font-normal">
                     {activeSkill.desc}
                   </p>
                 </div>
@@ -218,50 +327,48 @@ export default function SkillsPage() {
         </div>
       </div>
 
-      {/* Mobile Layout (Scrollable Category Tabs + Accordion List) */}
+      {/* Mobile Accordion Layout */}
       <div className="flex md:hidden flex-col gap-3 h-full">
-        {/* Categories Bar */}
         <div className="flex overflow-x-auto gap-2 pb-1.5 select-none scrollbar-none">
           {categories.map((cat, i) => {
             const CatIcon = cat.icon;
             const isSelected = i === activeCatIndex;
             return (
               <button
-                key={i}
+                key={cat.title}
                 onClick={() => handleCategoryClick(i)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer text-left border outline-none whitespace-nowrap ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-full transition-all duration-200 cursor-pointer text-left border outline-none whitespace-nowrap ${
                   isSelected
-                    ? 'bg-zinc-200/50 dark:bg-white/[0.06] border-zinc-300 dark:border-white/10 text-zinc-950 dark:text-white font-semibold shadow-sm'
-                    : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:bg-zinc-150/60 dark:hover:bg-white/5 font-medium text-[12px]'
+                    ? 'lg-btn-accent font-semibold'
+                    : 'border-transparent text-[#c9d0d9]/70 hover:bg-white/[0.05] font-medium text-[12px]'
                 }`}
               >
-                <CatIcon className={`w-4 h-4 flex-shrink-0 ${isSelected ? cat.accentColor : 'text-zinc-400'}`} />
-                <span className="text-[11.5px] font-bold">{cat.title.split(' ')[0]}</span>
+                <CatIcon className="w-4 h-4 flex-shrink-0" />
+                <span className="text-[11.5px]">{cat.title.split(' ')[0]}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Skills Accordion List */}
         <div className="flex flex-col gap-2 overflow-y-auto pr-0.5">
           {activeCategory.skills.map((skill, idx) => {
             const SkillIcon = skill.icon;
             const isSkillSelected = idx === activeSkillIndex;
             return (
-              <div key={idx} className="flex flex-col gap-1.5">
+              <div key={skill.name} className="flex flex-col gap-1.5">
                 <button
                   onClick={() => setActiveSkillIndex(idx)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-[12.5px] font-semibold text-left transition duration-200 outline-none ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-[14px] border text-[12.5px] font-medium text-left transition duration-200 outline-none ${
                     isSkillSelected
-                      ? 'bg-zinc-200/50 dark:bg-white/[0.06] border-zinc-300 dark:border-white/10 text-zinc-950 dark:text-white font-extrabold'
-                      : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:bg-zinc-150/60 dark:hover:bg-white/5'
+                      ? 'lg-inner text-[#f5f6f8] font-semibold'
+                      : 'border-transparent text-[#c9d0d9]/75 hover:bg-white/[0.04]'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <SkillIcon className={`w-4 h-4 flex-shrink-0 ${skill.iconColor}`} />
                     {skill.name}
                   </span>
-                  <ChevronRight className={`w-4 h-4 transition-transform duration-200 text-zinc-400 ${isSkillSelected ? 'rotate-90' : ''}`} />
+                  <ChevronRight className={`w-4 h-4 transition-transform duration-200 text-[#9aa3af] ${isSkillSelected ? 'rotate-90' : ''}`} />
                 </button>
 
                 <AnimatePresence>
@@ -271,27 +378,13 @@ export default function SkillsPage() {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.18 }}
-                      className="overflow-hidden bg-zinc-100/40 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/5 rounded-xl p-4 flex flex-col gap-3"
+                      className="lg-card overflow-hidden rounded-[18px] p-4 flex flex-col gap-3"
                     >
-                      {/* Mobile stats panel */}
-                      <div className="flex flex-col gap-2 bg-zinc-200/40 dark:bg-black/15 border border-zinc-200 dark:border-white/5 rounded-xl p-3 text-[11.5px] select-none text-left">
-                        <div className="flex justify-between">
-                          <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9px]">Experience</span>
-                          <span className="font-bold text-zinc-800 dark:text-zinc-200">{skill.experience}</span>
-                        </div>
-                        <div className="h-[1px] bg-zinc-200 dark:bg-white/5" />
-                        <div className="flex justify-between">
-                          <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9px]">Confidence</span>
-                          <span className={`font-bold ${activeCategory.accentColor}`}>{skill.confidence}</span>
-                        </div>
-                        <div className="h-[1px] bg-zinc-200 dark:bg-white/5" />
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-zinc-500 dark:text-zinc-400 font-bold uppercase tracking-wider text-[9px]">Used in</span>
-                          <span className="font-semibold text-zinc-700 dark:text-zinc-300 mt-0.5 leading-relaxed">{skill.usedIn}</span>
-                        </div>
+                      <div className="lg-inner flex flex-col gap-1 rounded-[14px] p-3 text-[11.5px] select-none text-left">
+                        <span className="text-[#c9d0d9]/60 font-medium uppercase tracking-wider text-[9.5px]">Applied In</span>
+                        <span className="font-normal text-[#e4e8ee] leading-relaxed">{skill.usedIn}</span>
                       </div>
-
-                      <p className="text-[12px] text-zinc-600 dark:text-zinc-300 leading-relaxed font-medium text-left">
+                      <p className="text-[12px] text-[#c9d0d9]/80 leading-relaxed font-normal text-left">
                         {skill.desc}
                       </p>
                     </motion.div>

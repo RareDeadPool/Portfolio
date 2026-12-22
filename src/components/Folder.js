@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { 
-  Building2, BarChart3, MessageSquareMore, Code2, Briefcase, Star, Palette,
+  Building2, Globe, Mic, Code2, Briefcase, Star, Palette,
   User, GraduationCap, Cpu, Trophy, Play, FileText, Eye, Trash2
 } from 'lucide-react';
 
@@ -127,8 +127,8 @@ export default function Folder({
   const getPocketIcon = () => {
     switch (id) {
       case 'cityscan': return Building2;
-      case 'dataviz': return BarChart3;
-      case 'baatcheet': return MessageSquareMore;
+      case 'kalpak': return Globe;
+      case 'edith': return Mic;
       case 'shivner': return Code2;
       case 'projects': return Briefcase;
       case 'about': return User;

@@ -9,80 +9,131 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(Draggable);
 }
 
-export default function StickyNote({ note, onDelete, onUpdateText, onDragEnd }) {
-  const noteRef = useRef(null);
+const NOTE_TINTS = {
+  peach: { bar: 'bg-[#f3a988]/[0.16]', label: 'text-[#f6c4ae]', dot: 'bg-[#f3a988]' },
+  blue: { bar: 'bg-[#7db8ff]/[0.16]', label: 'text-[#a8d1ff]', dot: 'bg-[#7db8ff]' },
+  mint: { bar: 'bg-[#2dd4bf]/[0.15]', label: 'text-[#99f6e4]', dot: 'bg-[#2dd4bf]' },
+  amber: { bar: 'bg-[#fbbf24]/[0.15]', label: 'text-[#fde68a]', dot: 'bg-[#fbbf24]' },
+};
+
+export default function StickyNote({
+  note,
+  onDelete,
+  onUpdateText,
+  onUpdateTitle,
+  onUpdateColor,
+  onFocus,
+  onDragEnd,
+}) {
+  const outerRef = useRef(null);
   const dragInstanceRef = useRef(null);
+  const textareaRef = useRef(null);
+  const onDragEndRef = useRef(onDragEnd);
+  const onFocusRef = useRef(onFocus);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    onDragEndRef.current = onDragEnd;
+    onFocusRef.current = onFocus;
+  });
 
-    if (noteRef.current) {
-      // Set initial position and rotation using GSAP
-      const initialRotation = note.id === 'note-welcome' ? 1 : -1;
-      gsap.set(noteRef.current, {
-        x: note.x,
-        y: note.y,
-        rotation: initialRotation
-      });
+  useEffect(() => {
+    const el = outerRef.current;
+    if (typeof window === 'undefined' || !el) return;
 
-      const dragInstances = Draggable.create(noteRef.current, {
-        type: 'x,y',
-        trigger: noteRef.current.querySelector('.note-handle'),
-        edgeResistance: 0.65,
-        bounds: '#desktop-canvas',
-        onDragEnd: function() {
-          // Sync final position back to state
-          onDragEnd(this.x, this.y);
-        }
-      });
-      dragInstanceRef.current = dragInstances[0];
+    gsap.set(el, { x: note.x ?? 180, y: note.y ?? 140 });
+
+    const [inst] = Draggable.create(el, {
+      type: 'x,y',
+      trigger: el.querySelector('.note-handle'),
+      cancel: 'button, input, textarea',
+      edgeResistance: 0.65,
+      bounds: '#desktop-canvas',
+      allowContextMenu: true,
+      onPress() {
+        onFocusRef.current?.();
+      },
+      onDragEnd() {
+        onDragEndRef.current?.(this.x, this.y);
+      },
+    });
+    dragInstanceRef.current = inst;
+
+    if (note.autoFocus && textareaRef.current) {
+      setTimeout(() => textareaRef.current?.focus(), 60);
     }
 
     return () => {
-      if (dragInstanceRef.current) {
-        dragInstanceRef.current.kill();
-        dragInstanceRef.current = null;
-      }
+      dragInstanceRef.current?.kill();
+      dragInstanceRef.current = null;
     };
-  }, [note.id]); // Run only on mount
+    // Only initialize GSAP Draggable once per note mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note.id]);
+
+  const tint = NOTE_TINTS[note.color] || NOTE_TINTS.peach;
 
   return (
-    <motion.div
-      ref={noteRef}
-      initial={{ scale: 0.8, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0.8, opacity: 0 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="absolute w-56 h-56 p-4 rounded-sm shadow-2xl flex flex-col group z-40"
-      style={{
-        left: 0,
-        top: 0,
-        backgroundColor: '#f6ea91',
-        color: '#18181b',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)'
-      }}
+    <div
+      ref={outerRef}
+      onPointerDown={() => onFocus?.()}
+      className="fixed left-0 top-0 pointer-events-auto"
+      style={{ zIndex: note.zIndex ?? 40 }}
     >
-      {/* Drag handle bar at the top */}
-      <div 
-        className="note-handle h-6 -mx-4 -mt-4 mb-2 flex items-center justify-between px-3 cursor-grab active:cursor-grabbing select-none rounded-t-sm border-b border-black/5"
-        style={{ backgroundColor: '#ebd969' }}
+      <motion.div
+        initial={{ scale: 0.88, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.88, opacity: 0 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+        className="lg-glass w-60 h-60 p-4 rounded-[22px] flex flex-col"
       >
-        <span className="text-[9px] font-bold text-yellow-900/60 font-sans tracking-wider uppercase">Sticky Note</span>
-        <button 
-          onClick={onDelete}
-          className="text-[14px] font-bold text-yellow-900/60 hover:text-red-600 cursor-pointer select-none"
+        {/* Drag handle bar */}
+        <div
+          className={`note-handle h-9 -mx-4 -mt-4 mb-2.5 flex items-center justify-between gap-2 px-3.5 cursor-grab active:cursor-grabbing select-none rounded-t-[22px] border-b border-white/[0.08] ${tint.bar}`}
         >
-          ×
-        </button>
-      </div>
+          <input
+            type="text"
+            value={note.title ?? 'Note'}
+            onChange={(e) => onUpdateTitle?.(e.target.value)}
+            aria-label="Note title"
+            placeholder="Note"
+            className={`w-24 bg-transparent border-none outline-none text-[10px] font-semibold tracking-[0.08em] uppercase ${tint.label} placeholder:opacity-50 select-text`}
+          />
 
-      <textarea
-        value={note.text}
-        onChange={(e) => onUpdateText(e.target.value)}
-        className="flex-1 bg-transparent border-none outline-none resize-none font-sans text-[12px] leading-relaxed text-zinc-800 focus:ring-0 p-0 font-medium select-text"
-        style={{ color: '#18181b' }}
-        placeholder="Write something..."
-      />
-    </motion.div>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1">
+              {Object.keys(NOTE_TINTS).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onUpdateColor?.(key)}
+                  aria-label={`Set note color ${key}`}
+                  className={`w-2.5 h-2.5 rounded-full ${NOTE_TINTS[key].dot} transition-transform cursor-pointer ${
+                    (note.color || 'peach') === key
+                      ? 'scale-125 ring-1 ring-white/80'
+                      : 'opacity-50 hover:opacity-100'
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label="Delete note"
+              className="ml-1 text-[16px] font-medium text-[#d5dce4]/75 hover:text-white cursor-pointer leading-none"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          ref={textareaRef}
+          value={note.text}
+          onChange={(e) => onUpdateText?.(e.target.value)}
+          className="flex-1 bg-transparent border-none outline-none resize-none font-sans text-[12.5px] leading-relaxed text-[#e8ecf2] placeholder:text-[#c9d0d9]/40 focus:ring-0 p-0 font-normal select-text"
+          placeholder="Type your note here..."
+        />
+      </motion.div>
+    </div>
   );
 }

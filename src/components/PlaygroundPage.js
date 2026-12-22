@@ -15,42 +15,42 @@ import Matter from 'matter-js';
 
 // Cards for Experiment 2
 const GRAVITY_CARDS_DATA = [
-  { id: 'frontend', title: 'Frontend', label: 'React, Next.js, motion design', icon: Cpu, accent: '#a855f7' },
-  { id: 'mobile', title: 'Mobile', label: 'Flutter, iOS & Android systems', icon: Smartphone, accent: '#06b6d4' },
-  { id: 'ai', title: 'AI Engine', label: 'LLMs, YOLOv8 edge detection', icon: Brain, accent: '#10b981' },
-  { id: 'backend', title: 'Backend', label: 'Go, Node.js, REST & gRPC APIs', icon: Server, accent: '#f59e0b' },
-  { id: 'design', title: 'Design', label: 'Figma, design systems, layouts', icon: Palette, accent: '#ec4899' },
-  { id: 'deployment', title: 'Deployment', label: 'Vercel, Docker, CI/CD pipelines', icon: Cloud, accent: '#3b82f6' },
-  { id: 'problem-solving', title: 'Logic Lab', label: 'Algorithms, complexity analysis', icon: HelpCircle, accent: '#f97316' },
-  { id: 'hackathons', title: 'GDG Core', label: 'GDG Core Member, tech events', icon: Trophy, accent: '#ec4899' }
+  { id: 'frontend', title: 'Web UI', label: 'React.js, Vite, Tailwind CSS', icon: Cpu, accent: '#38bdf8' },
+  { id: 'mobile', title: 'Mobile', label: 'Flutter, React Native', icon: Smartphone, accent: '#06b6d4' },
+  { id: 'ai', title: 'AI / ML', label: 'YOLOv8, TFLite, ANN, ONNX', icon: Brain, accent: '#10b981' },
+  { id: 'backend', title: 'Backend', label: 'Node.js, Express, MongoDB', icon: Server, accent: '#f59e0b' },
+  { id: 'languages', title: 'Languages', label: 'Java, Python, OOP', icon: Palette, accent: '#a78bfa' },
+  { id: 'firebase', title: 'Cloud / DB', label: 'Firebase Auth, Rules, RTDB', icon: Cloud, accent: '#3b82f6' },
+  { id: 'problem-solving', title: 'CS Core', label: 'DSA, OS, DBMS, Networks', icon: HelpCircle, accent: '#f97316' },
+  { id: 'hackathons', title: 'GDG Core', label: 'GDG on Campus, 2025–2026', icon: Trophy, accent: '#ec4899' }
 ];
 
 export default function PlaygroundPage({ onClose }) {
   const [activeTab, setActiveTab] = useState('gravity'); // 'gravity' | 'kinetic' | 'codelab'
 
   return (
-    <div className="flex flex-col min-h-full bg-[#0d0d11] text-zinc-300 font-sans select-none pb-12">
+    <div className="flex flex-col min-h-full bg-transparent text-[#d5dbe3] font-sans select-none pb-12">
       {/* 1. Header Area */}
-      <header className="p-6 md:p-8 border-b border-white/5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 select-none">
+      <header className="p-6 md:p-8 border-b border-white/[0.08] flex flex-col md:flex-row md:items-center md:justify-between gap-4 select-none">
         <div>
           <div className="flex items-center gap-3">
             <button 
               onClick={onClose}
-              className="md:hidden flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition cursor-pointer"
+              className="lg-inner md:hidden flex items-center justify-center w-8 h-8 rounded-[10px] hover:bg-white/[0.1] transition cursor-pointer"
             >
-              <ArrowLeft className="w-4 h-4 text-zinc-400" />
+              <ArrowLeft className="w-4 h-4 text-[#cfd5dd]" />
             </button>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-semibold text-[#f5f6f8] tracking-tight">
               Motion Playground
             </h1>
           </div>
-          <p className="text-[12.5px] text-zinc-400 font-semibold mt-1 max-w-xl">
+          <p className="text-[12.5px] text-[#c9d0d9]/75 font-normal mt-1 max-w-xl">
             Frontend experiments with motion, physics, and interaction.
           </p>
         </div>
 
         {/* Horizontal Navigation Tabs */}
-        <nav className="flex gap-2.5 bg-black/35 border border-white/5 p-1 rounded-2xl w-full md:w-max flex-wrap">
+        <nav className="lg-inner flex gap-1.5 p-1 rounded-full w-full md:w-max flex-wrap">
           {[
             { id: 'gravity', label: 'Gravity Cards' },
             { id: 'kinetic', label: 'Kinetic Type Lab' },
@@ -59,10 +59,10 @@ export default function PlaygroundPage({ onClose }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 md:flex-none px-4 py-2 text-[11.5px] font-bold rounded-xl transition-all duration-200 cursor-pointer text-center whitespace-nowrap ${
+              className={`flex-1 md:flex-none px-4 py-2 text-[11.5px] font-medium rounded-full transition-all duration-200 cursor-pointer text-center whitespace-nowrap ${
                 activeTab === tab.id 
-                  ? 'bg-purple-500/20 text-purple-300 border border-purple-500/35 shadow-lg' 
-                  : 'text-zinc-500 border border-transparent hover:text-zinc-300'
+                  ? 'lg-btn-accent font-semibold' 
+                  : 'text-[#c9d0d9]/70 border border-transparent hover:text-white'
               }`}
             >
               {tab.label}
@@ -335,7 +335,7 @@ function GravityCardsExperiment() {
       {/* Physics Sandbox Box */}
       <div 
         ref={sandboxRef}
-        className="w-full h-[420px] bg-black/45 border border-white/5 rounded-2xl relative overflow-hidden shadow-2xl select-none"
+        className="lg-inner w-full h-[420px] rounded-[24px] relative overflow-hidden select-none"
       >
         <div className="absolute inset-0 bg-dot-grid opacity-15 pointer-events-none" />
 
@@ -347,7 +347,7 @@ function GravityCardsExperiment() {
               key={card.id}
               id={`gravity-card-${card.id}`}
               onDoubleClick={() => handleCardDoubleClick(card.id)}
-              className="gravity-card-element absolute top-0 left-0 border rounded-2xl p-3 bg-zinc-950/70 border-white/10 backdrop-blur-xl shadow-[0_10px_25px_-5px_rgba(0,0,0,0.6)] cursor-grab active:cursor-grabbing text-left flex flex-col justify-between"
+              className="gravity-card-element lg-glass absolute top-0 left-0 rounded-[18px] p-3 cursor-grab active:cursor-grabbing text-left flex flex-col justify-between"
               style={{
                 width: `${cardWidth}px`,
                 height: `${cardHeight}px`,
@@ -358,7 +358,7 @@ function GravityCardsExperiment() {
             >
               {/* Card Header (Icon + Accent dot) */}
               <div className="flex items-center justify-between pointer-events-none select-none">
-                <div className="p-1 rounded bg-white/5 border border-white/5 flex items-center justify-center">
+                <div className="p-1 rounded-[7px] bg-white/[0.06] border border-white/[0.08] flex items-center justify-center">
                   <Icon className="w-3.5 h-3.5" style={{ color: card.accent }} />
                 </div>
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: card.accent }} />
@@ -366,8 +366,8 @@ function GravityCardsExperiment() {
 
               {/* Title & Info */}
               <div className="flex flex-col gap-0.5 mt-2 pointer-events-none select-none">
-                <span className="text-[11px] font-extrabold text-white leading-tight">{card.title}</span>
-                <span className="text-[9px] text-zinc-400 font-semibold leading-none truncate">{card.label}</span>
+                <span className="text-[11px] font-semibold text-[#f5f6f8] leading-tight">{card.title}</span>
+                <span className="text-[9px] text-[#c9d0d9]/75 font-normal leading-none truncate">{card.label}</span>
               </div>
             </div>
           );
@@ -375,11 +375,11 @@ function GravityCardsExperiment() {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3 select-none flex-wrap justify-between border-t border-white/5 pt-4">
+      <div className="flex items-center gap-3 select-none flex-wrap justify-between border-t border-white/[0.08] pt-4">
         <div className="flex gap-2">
           <button
             onClick={handleResetGravity}
-            className="flex items-center gap-1.5 bg-purple-650 hover:bg-purple-600 text-white font-bold text-[11px] px-4 py-2 rounded-xl transition cursor-pointer shadow-lg shadow-purple-600/10"
+            className="lg-btn-accent flex items-center gap-1.5 font-semibold text-[11px] px-4 py-2 rounded-full cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Reset Gravity</span>
@@ -387,7 +387,7 @@ function GravityCardsExperiment() {
           
           <button
             onClick={handleArrangeGrid}
-            className="flex items-center gap-1.5 bg-white/5 border border-white/10 hover:bg-white/10 text-zinc-300 hover:text-white font-bold text-[11px] px-4 py-2 rounded-xl transition cursor-pointer"
+            className="lg-inner flex items-center gap-1.5 hover:bg-white/[0.1] text-[#e6eaf0] font-medium text-[11px] px-4 py-2 rounded-full transition cursor-pointer"
           >
             <Grid className="w-3.5 h-3.5" />
             <span>Arrange Grid</span>
@@ -396,9 +396,9 @@ function GravityCardsExperiment() {
       </div>
 
       {/* What it Showcases */}
-      <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 select-none text-left">
-        <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">What this showcases</span>
-        <p className="text-[12px] text-zinc-400 mt-1 font-medium">
+      <div className="lg-card rounded-[20px] p-4 select-none text-left">
+        <span className="text-[10px] text-[#c9d0d9]/60 font-semibold uppercase tracking-[0.12em]">What this showcases</span>
+        <p className="text-[12px] text-[#d5dbe3]/80 mt-1 font-normal">
           Matter.js physics, draggable UI, collision-based motion.
         </p>
       </div>
@@ -575,17 +575,17 @@ function KineticTypeExperiment() {
         onMouseMove={handleMouseMove}
         onMouseEnter={() => { isMouseIn.current = true; }}
         onMouseLeave={() => { isMouseIn.current = false; }}
-        className="w-full min-h-[220px] bg-black/45 border border-white/5 rounded-2xl relative overflow-hidden shadow-2xl flex items-center justify-center p-8 select-none"
+        className="lg-inner w-full min-h-[220px] rounded-[24px] relative overflow-hidden flex items-center justify-center p-8 select-none"
       >
         <div className="absolute inset-0 bg-dot-grid opacity-15 pointer-events-none" />
 
         {/* Big Typography Output */}
-        <div className="text-2xl sm:text-4xl md:text-5xl font-black text-white text-center flex flex-wrap justify-center gap-x-2 gap-y-3 relative z-10 break-all select-none max-w-3xl">
+        <div className="text-2xl sm:text-4xl md:text-5xl font-black text-[#f5f6f8] text-center flex flex-wrap justify-center gap-x-2 gap-y-3 relative z-10 break-all select-none max-w-3xl">
           {letters.map((char, idx) => (
             <span
               key={idx}
               onMouseEnter={handleLetterHover}
-              className="kinetic-letter inline-block transform origin-bottom hover:text-purple-400 select-none cursor-default transition-colors duration-250 font-sans tracking-tight"
+              className="kinetic-letter inline-block transform origin-bottom hover:text-[#b9d4ec] select-none cursor-default transition-colors duration-250 font-sans tracking-tight"
               style={{
                 display: char === ' ' ? 'inline' : 'inline-block',
                 marginRight: char === ' ' ? '14px' : '0px',
@@ -599,7 +599,7 @@ function KineticTypeExperiment() {
       </div>
 
       {/* Controls input & Modes */}
-      <div className="flex flex-col gap-4 select-none border-t border-white/5 pt-4">
+      <div className="flex flex-col gap-4 select-none border-t border-white/[0.08] pt-4">
         {/* Input box */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch select-none">
           <input
@@ -608,11 +608,11 @@ function KineticTypeExperiment() {
             onChange={(e) => setInputText(e.target.value)}
             maxLength={35}
             placeholder="Type something..."
-            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-[12px] text-white focus:outline-none focus:border-purple-500/50 font-bold tracking-wide placeholder-zinc-650"
+            className="lg-input flex-1 rounded-full px-4 py-2.5 text-[12.5px] font-medium"
           />
           <button
             onClick={handleResetType}
-            className="flex items-center justify-center gap-1.5 bg-white/5 border border-white/10 hover:bg-white/10 text-zinc-300 hover:text-white font-bold text-[11px] px-5 py-2.5 rounded-xl transition cursor-pointer"
+            className="lg-inner flex items-center justify-center gap-1.5 hover:bg-white/[0.1] text-[#e6eaf0] font-medium text-[11px] px-5 py-2.5 rounded-full transition cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Reset Demo</span>
@@ -631,10 +631,10 @@ function KineticTypeExperiment() {
             <button
               key={mode.id}
               onClick={() => setActiveMode(mode.id)}
-              className={`px-4.5 py-2.5 text-[11px] font-bold rounded-xl transition-all duration-200 cursor-pointer ${
+              className={`px-4 py-2 text-[11px] font-medium rounded-full transition-all duration-200 cursor-pointer ${
                 activeMode === mode.id 
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/10' 
-                  : 'bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200 border border-white/5'
+                  ? 'lg-btn-accent font-semibold' 
+                  : 'lg-inner text-[#c9d0d9]/80 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
               {mode.label}
@@ -644,9 +644,9 @@ function KineticTypeExperiment() {
       </div>
 
       {/* What it Showcases */}
-      <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 select-none text-left">
-        <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">What this showcases</span>
-        <p className="text-[12px] text-zinc-400 mt-1 font-medium">
+      <div className="lg-card rounded-[20px] p-4 select-none text-left">
+        <span className="text-[10px] text-[#c9d0d9]/60 font-semibold uppercase tracking-[0.12em]">What this showcases</span>
+        <p className="text-[12px] text-[#d5dbe3]/80 mt-1 font-normal">
           Typography animation, GSAP timelines, interactive motion design.
         </p>
       </div>
@@ -767,54 +767,54 @@ function GSAPCodeLabExperiment() {
         {/* Left Side: Preview Canvas */}
         <div 
           onClick={playAnimation}
-          className="bg-black/45 border border-white/5 rounded-2xl h-[360px] relative overflow-hidden shadow-2xl flex items-center justify-center gap-4 px-6 cursor-pointer select-none"
+          className="lg-inner rounded-[24px] h-[360px] relative overflow-hidden flex items-center justify-center gap-4 px-6 cursor-pointer select-none"
         >
           <div className="absolute inset-0 bg-dot-grid opacity-15 pointer-events-none" />
-          <span className="absolute top-4 right-5 text-[9px] font-mono text-zinc-550 font-bold uppercase tracking-widest bg-white/5 border border-white/5 px-2 py-0.5 rounded">Canvas Sandbox</span>
+          <span className="lg-inner absolute top-4 right-5 text-[9.5px] font-mono text-[#c9d0d9]/75 font-medium uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full">Canvas Sandbox</span>
 
           {/* Animating Cards */}
           {['Card A', 'Card B', 'Card C', 'Card D'].map((label, idx) => (
             <div
               key={label}
-              className="sandbox-card w-24 h-28 border border-white/10 rounded-2xl bg-zinc-950/70 shadow-lg backdrop-blur-xl flex flex-col items-center justify-center gap-2"
+              className="sandbox-card lg-glass w-24 h-28 rounded-[20px] flex flex-col items-center justify-center gap-2"
               style={{
                 transformStyle: 'preserve-3d',
                 backfaceVisibility: 'hidden'
               }}
             >
-              <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-[10px] text-purple-300 font-bold font-mono">
+              <div className="lg-tile-blue w-8 h-8 rounded-[10px] flex items-center justify-center text-[10px] font-semibold font-mono">
                 {idx + 1}
               </div>
-              <span className="text-[10px] font-bold text-white tracking-wide">{label}</span>
+              <span className="text-[10.5px] font-medium text-[#f5f6f8] tracking-wide">{label}</span>
             </div>
           ))}
         </div>
 
         {/* Right Side: Controls Panel */}
-        <div className="border border-white/5 bg-white/[0.02] backdrop-blur-2xl rounded-2xl p-5 flex flex-col gap-4 text-left select-none justify-between">
+        <div className="lg-card rounded-[24px] p-5 flex flex-col gap-4 text-left select-none justify-between">
           <div className="flex flex-col gap-4">
             
             {/* 1. Animation Type */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Animation Type</label>
+              <label className="text-[10px] text-[#c9d0d9]/65 font-semibold uppercase tracking-[0.1em]">Animation Type</label>
               <select
                 value={animType}
                 onChange={(e) => setAnimType(e.target.value)}
-                className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-[11.5px] text-white focus:outline-none focus:border-purple-500/50 font-bold cursor-pointer"
+                className="lg-input rounded-[12px] px-3 py-2 text-[12px] font-medium cursor-pointer"
               >
-                <option value="fadeIn">Fade In</option>
-                <option value="slideUp">Slide Up</option>
-                <option value="scalePop">Scale Pop</option>
-                <option value="tilt3d">3D Tilt</option>
-                <option value="stagger">Stagger Cards</option>
+                <option value="fadeIn" className="bg-[#18191d]">Fade In</option>
+                <option value="slideUp" className="bg-[#18191d]">Slide Up</option>
+                <option value="scalePop" className="bg-[#18191d]">Scale Pop</option>
+                <option value="tilt3d" className="bg-[#18191d]">3D Tilt</option>
+                <option value="stagger" className="bg-[#18191d]">Stagger Cards</option>
               </select>
             </div>
 
             {/* 2. Duration Slider */}
             <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+              <div className="flex items-center justify-between text-[10px] text-[#c9d0d9]/65 font-semibold uppercase tracking-[0.1em]">
                 <span>Duration</span>
-                <span className="text-purple-400 font-mono font-extrabold">{duration}s</span>
+                <span className="text-[#b9d4ec] font-mono font-semibold">{duration}s</span>
               </div>
               <input
                 type="range"
@@ -823,30 +823,30 @@ function GSAPCodeLabExperiment() {
                 step="0.1"
                 value={duration}
                 onChange={(e) => setDuration(parseFloat(e.target.value))}
-                className="w-full accent-purple-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer mt-1"
+                className="w-full accent-[#93b8d9] bg-white/10 rounded-lg appearance-none h-1.5 cursor-pointer mt-1"
               />
             </div>
 
             {/* 3. Ease Select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Easing</label>
+              <label className="text-[10px] text-[#c9d0d9]/65 font-semibold uppercase tracking-[0.1em]">Easing</label>
               <select
                 value={ease}
                 onChange={(e) => setEase(e.target.value)}
-                className="bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-[11.5px] text-white focus:outline-none focus:border-purple-500/50 font-bold cursor-pointer"
+                className="lg-input rounded-[12px] px-3 py-2 text-[12px] font-medium cursor-pointer"
               >
-                <option value="power3.out">power3.out</option>
-                <option value="elastic.out(1, 0.45)">elastic.out</option>
-                <option value="back.out(1.7)">back.out</option>
-                <option value="expo.out">expo.out</option>
+                <option value="power3.out" className="bg-[#18191d]">power3.out</option>
+                <option value="elastic.out(1, 0.45)" className="bg-[#18191d]">elastic.out</option>
+                <option value="back.out(1.7)" className="bg-[#18191d]">back.out</option>
+                <option value="expo.out" className="bg-[#18191d]">expo.out</option>
               </select>
             </div>
 
             {/* 4. Stagger Slider */}
             <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+              <div className="flex items-center justify-between text-[10px] text-[#c9d0d9]/65 font-semibold uppercase tracking-[0.1em]">
                 <span>Stagger</span>
-                <span className="text-purple-400 font-mono font-extrabold">{stagger}s</span>
+                <span className="text-[#b9d4ec] font-mono font-semibold">{stagger}s</span>
               </div>
               <input
                 type="range"
@@ -855,7 +855,7 @@ function GSAPCodeLabExperiment() {
                 step="0.02"
                 value={stagger}
                 onChange={(e) => setStagger(parseFloat(e.target.value))}
-                className="w-full accent-purple-500 bg-zinc-800 rounded-lg appearance-none h-1.5 cursor-pointer mt-1"
+                className="w-full accent-[#93b8d9] bg-white/10 rounded-lg appearance-none h-1.5 cursor-pointer mt-1"
               />
             </div>
 
@@ -865,14 +865,14 @@ function GSAPCodeLabExperiment() {
           <div className="flex flex-col gap-2 mt-2">
             <button
               onClick={playAnimation}
-              className="w-full bg-purple-650 hover:bg-purple-600 text-white font-bold text-[11px] py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="lg-btn-accent w-full font-semibold text-[11.5px] py-2.5 rounded-full cursor-pointer flex items-center justify-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Replay Animation</span>
             </button>
             <button
               onClick={handleCopySnippet}
-              className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-zinc-300 hover:text-white font-bold text-[11px] py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"
+              className="lg-inner w-full hover:bg-white/[0.1] text-[#e6eaf0] font-medium text-[11.5px] py-2.5 rounded-full transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <span>{copied ? 'Copied to Clipboard!' : 'Copy GSAP Snippet'}</span>
             </button>
@@ -883,17 +883,17 @@ function GSAPCodeLabExperiment() {
       </div>
 
       {/* Snippet Code block */}
-      <div className="bg-black/55 border border-white/5 rounded-2xl p-4 font-mono text-[11px] text-left flex flex-col gap-2 shadow-inner">
-        <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest block border-b border-white/5 pb-1">Generated Snippet</span>
-        <pre className="text-purple-300 leading-normal font-semibold font-mono whitespace-pre-wrap select-all">
+      <div className="lg-inner rounded-[20px] p-4 font-mono text-[11px] text-left flex flex-col gap-2">
+        <span className="text-[9.5px] font-semibold text-[#c9d0d9]/60 uppercase tracking-[0.12em] block border-b border-white/[0.07] pb-1.5">Generated Snippet</span>
+        <pre className="text-[#b9d4ec] leading-relaxed font-medium font-mono whitespace-pre-wrap select-all">
           {getCodeSnippet()}
         </pre>
       </div>
 
       {/* What it Showcases */}
-      <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 select-none text-left">
-        <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">What this showcases</span>
-        <p className="text-[12px] text-zinc-400 mt-1 font-medium">
+      <div className="lg-card rounded-[20px] p-4 select-none text-left">
+        <span className="text-[10px] text-[#c9d0d9]/60 font-semibold uppercase tracking-[0.12em]">What this showcases</span>
+        <p className="text-[12px] text-[#d5dbe3]/80 mt-1 font-normal">
           GSAP Tweens parameter tuning, dynamic code generation, and UI animation configurations.
         </p>
       </div>
